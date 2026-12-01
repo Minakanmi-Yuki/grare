@@ -110,13 +110,7 @@ class EconomicGraspWrapper(BaseDetectorWrapper):
         return f"test_{mode}"
 
     def postprocess_dumps(self, output_root: str | Path) -> None:
-        """Clean up legacy per-mode subdirs if they exist.
-
-        Current OPAL commands write EconomicGrasp train/test modes directly to
-        <root>/economicgrasp/<split>/scene_XXXX/<camera>/*.npy. This hook keeps
-        older <camera>_<mode>/ outputs readable by moving their scene folders
-        into the split directory when present.
-        """
+        """Move legacy per-mode scene folders into GraRe's split directory."""
         output_root = Path(output_root)
         det_root = output_root / "economicgrasp" / self.config.split
         for mode in self._modes_for_split():
@@ -127,8 +121,6 @@ class EconomicGraspWrapper(BaseDetectorWrapper):
                 target = det_root / scene_dir.name
                 if target.exists():
                     continue
-                # Rename so we keep one logical copy; falls back to symlink
-                # across filesystems.
                 try:
                     os.rename(scene_dir, target)
                 except OSError:
@@ -138,6 +130,5 @@ class EconomicGraspWrapper(BaseDetectorWrapper):
             try:
                 mode_dir.rmdir()
             except OSError:
-                # Non-empty (e.g. orphaned ap_*.npy or unexpected files);
-                # leave alone rather than risk losing data.
+                # Keep directories that still contain other outputs.
                 pass

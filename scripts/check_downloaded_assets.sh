@@ -122,9 +122,7 @@ check_dir() {
     failed=1
     return
   fi
-  # An empty directory is not a usable asset: the workspace script creates the
-  # tree up front, so existence alone says nothing about the download. -L follows
-  # symlinks, since these directories are often links to another disk.
+  # Follow symlinks when checking the workspace for downloaded files.
   if ! find -L "$path" -mindepth 1 -name "$pattern" -print -quit 2>/dev/null | grep -q .; then
     printf 'MISSING: %s is empty (expected %s): %s\n' "$label" "$pattern" "$path" >&2
     failed=1
@@ -215,8 +213,7 @@ check_prepared_split() {
 
 check_dir 'GraspNet scenes' "$graspnet_root/scenes" 'scene_*'
 check_dir 'GraspNet models' "$graspnet_root/models" 'nontextured.ply'
-# grare-prepare needs the prebuilt Dex-Net caches. Without them the official API
-# falls back to a code path that uses np.int, which NumPy 2.x removed.
+# NumPy 2.x requires prebuilt Dex-Net caches because the upstream builder uses np.int.
 check_dir 'GraspNet dex_models' "$graspnet_root/dex_models" '*.pkl'
 check_file 'MobileSAM weight' "$sam_checkpoint"
 check_file 'Point-MAE weight' "$point_mae_checkpoint"

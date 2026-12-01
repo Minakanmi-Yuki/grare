@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
-# Evaluate the requested intermediate z-score fusion weights serially. Each
-# evaluation resumes per-scene evaluator shards.
+# Evaluate z-score fusion weights serially, resuming completed scenes.
 set -euo pipefail
 
-source "${GRARE_ASSET_WORKSPACE:-/root/autodl-tmp/grare-assets}/grare_paths.env"
+if [[ -n "${GRARE_ASSET_WORKSPACE:-}" ]]; then
+  source "$GRARE_ASSET_WORKSPACE/grare_paths.env"
+fi
+for path_var in GRARE_OUTPUT_ROOT GRARE_DATA_ROOT GRASPNET_ROOT GRARE_POINT_MAE_CKPT; do
+  if [[ -z "${!path_var:-}" ]]; then
+    echo "Missing $path_var. Set GRARE_ASSET_WORKSPACE or source grare_paths.env." >&2
+    exit 2
+  fi
+done
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
-grare_run="${GRARE_RUN:-/root/miniconda3/envs/grare/bin/grare-run}"
+grare_run="${GRARE_RUN:-grare-run}"
 
 default_configs=(
   gn_realsense

@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """Publish completed GraRe dumps, feature shards, or checkpoints to Hugging Face.
 
-This maintainer tool creates one uncompressed tar shard per five-scene group.
-The contained ``.npz`` files are already compressed, so tar reduces Hub file
-count without wasting CPU or sacrificing resumable uploads.
-
-Set ``HF_TOKEN`` before running. The token is deliberately never accepted as
-a command-line argument, where it could be recorded in shell history.
+Feature and dump tar shards contain five scenes by default. Set ``HF_TOKEN``
+in the environment before publishing.
 """
 from __future__ import annotations
 
@@ -327,12 +323,7 @@ def _upsert_shard(feature_set: dict[str, Any], shard: dict[str, Any]) -> bool:
 def _published_shard(
     feature_set: dict[str, Any], *, path: str, scenes: list[str]
 ) -> dict[str, Any] | None:
-    """Return a compatible previously indexed shard, if one exists.
-
-    A finished shard is immutable: its path encodes the detector, camera,
-    stage, split, and scene range.  Matching its explicit scene list lets an
-    interrupted publish resume without rebuilding or uploading that shard.
-    """
+    """Find a published shard matching the requested path and scenes."""
     for existing in feature_set["shards"]:
         if (
             existing.get("path") == path
@@ -361,10 +352,7 @@ def _publish_features(args: argparse.Namespace) -> int:
     feature_set = _feature_entry_index(
         index, detector=args.detector, camera=args.camera, data_root=data_root
     )
-    # Object clouds are intentionally removable after a verified upload because
-    # the frozen Point-MAE stage has already consumed them. A complete remote
-    # set is immutable, so do not require those reclaimed local intermediates
-    # when resuming the release queue.
+    # Complete uploads can be resumed after local object clouds have been removed.
     if feature_set.get("complete") is True:
         print(
             json.dumps(

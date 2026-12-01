@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from grare.cli.run import _eval_command, _rerank_command
-from grare.config import validate_config
+from grare.cli.run import _eval_command, _rerank_command, _train_command
+from grare.config import load_config, validate_config
 
 
 def _config(rerank_lambda: float) -> dict:
@@ -27,6 +29,20 @@ def _config(rerank_lambda: float) -> dict:
 
 def _value_after(command: list[str], flag: str) -> str:
     return command[command.index(flag) + 1]
+
+
+def test_train_command_uses_batch_size_override() -> None:
+    path = Path(__file__).resolve().parents[1] / "configs" / "gn_realsense.yaml"
+    config = load_config(path, ["train.batch_size=1"], allow_missing_environment=True)
+    assert _value_after(_train_command(config), "--batch-size") == "1"
+
+
+@pytest.mark.parametrize("batch_size", [0, -1, 1.5, True, "32", None])
+def test_invalid_train_batch_size_is_rejected(batch_size: object) -> None:
+    config = _config(1.0)
+    config["train"]["batch_size"] = batch_size
+    with pytest.raises(ValueError, match=r"train\.batch_size must be a positive integer"):
+        validate_config(config)
 
 
 def test_grare_ranking_lambda_is_accepted() -> None:

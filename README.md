@@ -1,6 +1,8 @@
 # GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors
 
 <p align="center">
+  <a href="#citation"><img src="assets/badges/venue-aaai2027.svg" alt="Accepted at AAAI 2027"></a>
+  ·
   <a href="https://arxiv.org/abs/2608.00946"><img src="assets/badges/paper-arxiv.svg" alt="Paper: arXiv:2608.00946"></a>
   ·
   <a href="https://huggingface.co/jibaoyuan/grare-graspnet"><img src="assets/badges/model-huggingface.svg" alt="GraRe model on Hugging Face"></a>
@@ -233,7 +235,8 @@ For example:
 grare-run --config configs/gn_realsense.yaml
 ```
 This trains, re-ranks, and runs the official evaluation in order. Outputs are
-written to `$GRARE_OUTPUT_ROOT`.
+written to `$GRARE_OUTPUT_ROOT`. Training uses a batch size of 2048 by default.
+For a smaller GPU, append `--set train.batch_size=128` to the command.
 
 To use the matching published GraRe checkpoint without retraining:
 
@@ -273,8 +276,8 @@ the color changes. The scene can still be rotated, zoomed, and panned with the
 mouse. Omit `--show` to only save the PLY assets.
 
 ## Results
-The following offline GraspNet-1Billion results match the current manuscript
-and use the official evaluation protocol.
+The paper reports the following offline GraspNet-1Billion results using the
+official evaluation protocol.
 Each metric is reported as `Detector / GraRe`.
 
 | Detector | Camera | λ | Seen | Similar | Novel | Average |
@@ -289,7 +292,7 @@ Each metric is reported as `Detector / GraRe`.
 | HGGD | Kinect | 0.8 | <small>60.43 / <strong>64.95</strong></small> | <small>46.74 / <strong>50.03</strong></small> | <small>19.23 / <strong>19.85</strong></small> | <small>42.13 / <strong>44.94</strong></small> |
 | RNGNet | Kinect | 0.5 | <small>73.50 / <strong>75.34</strong></small> | <small>59.20 / <strong>60.86</strong></small> | <small>26.44 / <strong>26.58</strong></small> | <small>53.05 / <strong>54.26</strong></small> |
 
-The table uses the manuscript's fixed Score Fusion settings: λ=1.0 for GN,
+The table uses the paper's fixed Score Fusion settings: λ=1.0 for GN,
 λ=0.8 for SBG, EG, and HGGD, and λ=0.5 for RNGNet across the available cameras.
 Detector values are detector-only (`λ=0`). SBG is evaluated on RealSense only.
 
@@ -314,12 +317,12 @@ Training was performed on a system with one NVIDIA GeForce RTX 5090 GPU
 ## Citation
 
 ```bibtex
-@article{yuan2026grare,
-  title   = {GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors},
-  author  = {Yuan, Jibao and Zhao, Yuhui and Lv, Yinzhen and Xu, Chao and
-             Li, Shun and Deng, Chenxi and Chen, Shaofei},
-  journal = {arXiv preprint arXiv:2608.00946},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2608.00946}
+@inproceedings{yuan2027grare,
+  title     = {{GraRe}: Grasp Candidate Re-Ranking for Frozen {6-DoF} Grasp Detectors},
+  author    = {Yuan, Jibao and Zhao, Yuhui and Lv, Yinzhen and Xu, Chao and
+               Li, Shun and Deng, Chenxi and Chen, Shaofei},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027},
+  url       = {https://arxiv.org/abs/2608.00946}
 }
 ```

@@ -13,8 +13,7 @@ paths:
   packed_train: ${GRARE_DATA_ROOT}/packed/rngnet/kinect/train
 
 train:
-  # Keep the Kinect comparison budget aligned with GN Kinect. RNGNet's
-  # detector-specific dump and feature archives remain unchanged.
+  # Training budget matches GN Kinect.
   max_epochs: 80
   min_optimizer_steps: 50000
   min_checkpoint_steps: 20000

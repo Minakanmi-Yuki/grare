@@ -21,15 +21,7 @@ def _is_readable_file(path: str | Path) -> bool:
 
 
 def _resolve_object_pmae_ckpt(path: object) -> str:
-    """Return a usable Point-MAE ckpt path for old published checkpoints.
-
-    Published rescorer checkpoints may contain the absolute Point-MAE path from
-    the training machine.  At inference time the full rescorer state_dict is
-    loaded immediately afterwards, so the pretrained path is only a convenient
-    initializer.  Prefer the saved path when it exists; otherwise use the local
-    environment path if available, and finally disable the initializer instead
-    of failing before state_dict loading.
-    """
+    """Use the saved or local Point-MAE initializer when available."""
     saved = str(path or "")
     if saved and _is_readable_file(saved):
         return saved
@@ -44,12 +36,7 @@ _HEAD_PREFIXES = ("score_head.", "coll_head.", "empty_head.", "obj_head.")
 
 
 def _normalize_head_keys(state_dict: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
-    """Accept output-head keys saved with an inner ``body`` submodule.
-
-    Checkpoints produced before the heads were simplified to a plain
-    ``nn.Linear`` store them as ``score_head.body.weight``. The tensor shapes
-    are unchanged, so dropping the ``body.`` level is an exact remapping.
-    """
+    """Map published ``*_head.body.*`` keys to the corresponding linear heads."""
     remapped = {}
     for key, value in state_dict.items():
         for prefix in _HEAD_PREFIXES:
@@ -64,12 +51,7 @@ def load_model_checkpoint(
     checkpoint_path: str | Path,
     device: str = "cpu",
 ) -> GraspRescorer:
-    """Load a rescorer checkpoint.
-
-    The checkpoint stores its own ``model_config`` dict; the loader filters
-    it against ``RescorerConfig`` fields so old checkpoints with extra keys
-    still load.
-    """
+    """Load a rescorer using the checkpoint's supported model configuration fields."""
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     trainer_config_dict = checkpoint.get("trainer_config", {}) or {}
     ckpt_model_config = checkpoint.get("model_config") or {}
@@ -137,21 +119,13 @@ def load_training_state(
     scaler: object | None = None,
     map_location: str = "cpu",
 ) -> dict:
-    """Restore mid-training state in-place; returns metadata for the loop.
-
-    Older checkpoints lacking scheduler/scaler/best_metric fall back to
-    sensible defaults so a fresh-clone user can still resume an old `best.pt`.
-    The trainer is the only caller and gates this behind an explicit
-    `resume=True` flag — verifying that resume is the user's intent.
-    """
+    """Restore training state in place and return progress from the checkpoint."""
     ckpt = torch.load(checkpoint_path, map_location=map_location, weights_only=False)
     try:
         model.load_state_dict(ckpt["model_state_dict"])
     except RuntimeError as exc:
         raise RuntimeError(
-            f"failed to resume from checkpoint {checkpoint_path!s}. "
-            "Checkpoints trained with the removed global/scene-token tier are "
-            "not compatible with the current Pose + Local + Object model."
+            f"Cannot resume from {checkpoint_path}: checkpoint weights do not match the model."
         ) from exc
     optimizer.load_state_dict(ckpt["optimizer_state_dict"])
     if scheduler is not None and "scheduler_state_dict" in ckpt:

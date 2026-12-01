@@ -1,14 +1,7 @@
-"""SAM-based per-candidate object segmentation for the object tier.
+"""Segment objects from RGB images using each projected grasp center as a SAM prompt.
 
-Each grasp candidate's translation is projected to the camera image plane
-and used as a SAM point prompt. SAM returns three multi-scale masks; we
-pick the smallest mask whose area falls in [min_area, max_area_ratio * H*W],
-which heuristically corresponds to the candidate's target object (rather
-than the table or the whole image).
-
-Train, eval and deployment all share this same forward path, so the
-ObjectEncoder sees a consistent mask distribution regardless of stage.
-GraspNet1B's GT segLabel is intentionally NOT used.
+Training, evaluation, and deployment use the same predictor. By default it
+selects the smallest mask within the configured area bounds.
 """
 from __future__ import annotations
 
@@ -43,7 +36,6 @@ class SamCandidatePredictor:
 
     def __init__(self, config: SamPredictorConfig) -> None:
         self.config = config
-        # Lazy import: callers that never relabel never pay the import cost.
         from mobile_sam import sam_model_registry, SamPredictor
         sam = sam_model_registry[config.model_type](checkpoint=config.checkpoint)
         sam.to(config.device)
@@ -81,12 +73,7 @@ class SamCandidatePredictor:
         return self._select_mask(masks, scores)
 
     def predict_many_at_pixels(self, pixels: list[tuple[int, int]]) -> list[np.ndarray | None]:
-        """Return one selected mask per point prompt.
-
-        MobileSAM's image encoder is already cached by ``set_image``. Batching
-        point prompts keeps the mask decoder on larger CUDA kernels instead of
-        launching one tiny prediction per cluster.
-        """
+        """Decode point prompts in batches using the cached image embedding."""
         if self._H == 0:
             raise RuntimeError("call set_image before predict_many_at_pixels")
         results: list[np.ndarray | None] = [None] * len(pixels)

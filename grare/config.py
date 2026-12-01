@@ -14,9 +14,7 @@ import yaml
 _ENV_PATTERN = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
-# One GraRe configuration is released for every entry in this table. Keep the
-# detector/camera selection independent of a local asset-root layout so the
-# Hub downloader and the demo resolve exactly the same checkpoint.
+# The Hub downloader and demo use the same detector and camera mapping.
 CONFIG_NAME_BY_SELECTION = {
     ("graspnet_baseline", "realsense"): "gn_realsense",
     ("graspnet_baseline", "kinect"): "gn_kinect",
@@ -127,12 +125,10 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError(f"unsupported detector: {config['detector']!r}")
     if config["camera"] not in {"realsense", "kinect"}:
         raise ValueError(f"unsupported camera: {config['camera']!r}")
-    if int(config["train"]["batch_size"]) != 2048:
-        raise ValueError("the reported settings require train.batch_size=2048")
-    # lambda=1.0 is the GraRe ranking; lambda=0.0 keeps the detector's own
-    # ranking and produces the detector baseline AP that README compares
-    # against. Intermediate values are valid ablations and get their own
-    # rerank/evaluation artifact directories in grare-run.
+    batch_size = config["train"].get("batch_size")
+    if type(batch_size) is not int or batch_size <= 0:
+        raise ValueError("train.batch_size must be a positive integer")
+    # The endpoints select the detector ranking (0) and the GraRe ranking (1).
     rerank_lambda = float(config["rerank"]["lambda"])
     if not math.isfinite(rerank_lambda) or not 0.0 <= rerank_lambda <= 1.0:
         raise ValueError(f"rerank.lambda must be a finite value in [0, 1]; got {rerank_lambda}")

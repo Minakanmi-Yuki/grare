@@ -1,12 +1,4 @@
-"""Checkpointed per-scene evaluation for the official GraspNet protocol.
-
-The official ``eval_all`` returns its tensor only after all 90 scenes finish and
-keeps every intermediate result in worker memory, so an interruption discards
-the whole run and a wedged worker stalls it silently. This module keeps the
-official per-annotation scoring but writes each annotation to disk as soon as it
-is computed, so a run resumes from the last completed annotation and a scene can
-be retried under a timeout.
-"""
+"""Save official GraspNet scores per annotation so interrupted scenes can resume."""
 
 from __future__ import annotations
 

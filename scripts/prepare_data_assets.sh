@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Create the local asset workspace used by GraRe and write its path environment.
-#
-# This script never downloads anything. GraspNet-1Billion, the frozen-detector
-# checkpoints, and the MobileSAM and Point-MAE backbone weights must be obtained
-# from their original official sources under their own licenses; see the README
-# "Downloads" section for the official links and the target directory for each
-# file. Use scripts/check_downloaded_assets.sh to verify placement afterwards.
+# Create the GraRe asset directories and path environment.
 set -euo pipefail
 
 usage() {
@@ -13,9 +7,7 @@ usage() {
 Usage: ./scripts/prepare_data_assets.sh [options]
 
 Create a local GraRe asset workspace and write <workspace>/grare_paths.env.
-No assets are downloaded: obtain GraspNet-1Billion, the detector checkpoints,
-MobileSAM, and Point-MAE from their official sources (see the README Downloads
-section) and place them in the directories printed by this script.
+See the README Downloads section for asset sources and placement.
 
 Options:
   --workspace DIR           Asset workspace (default: ./grare-assets)
@@ -98,7 +90,7 @@ write_env_file() {
   printf 'export GRARE_OUTPUT_ROOT=%q\n' "$output_root" >> "$env_file"
   printf 'export GRARE_SAM_CKPT=%q\n' "$backbone_dir/mobile_sam.pt" >> "$env_file"
   printf 'export GRARE_POINT_MAE_CKPT=%q\n' "$backbone_dir/point_mae_pretrain.pth" >> "$env_file"
-  printf '%s\n' '# Prevent one thread pool per worker; explicit user settings take precedence.' >> "$env_file"
+  printf '%s\n' '# Default to one CPU thread per worker.' >> "$env_file"
   printf '%s\n' 'export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"' >> "$env_file"
   printf '%s\n' 'export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"' >> "$env_file"
   printf '%s\n' 'export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"' >> "$env_file"
@@ -114,6 +106,4 @@ fi
 mkdir -p "$workspace" "$graspnet_root" "$detector_dumps" "$detector_checkpoint_root" "$backbone_dir" "$data_root" "$output_root"
 write_env_file
 printf 'Wrote environment file: %s\n' "$env_file"
-printf '%s\n' 'Next: download the assets listed in the README Downloads section from their'
-printf '%s\n' 'official sources into the directories above, then run:'
-printf '%s\n' '  ./scripts/check_downloaded_assets.sh'
+printf 'After placing the assets, run: source %q && ./scripts/check_downloaded_assets.sh\n' "$env_file"

@@ -19,18 +19,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Feature preparation also needs graspnetAPI and MobileSAM. Neither is published
-# on PyPI, so both are installed from their official repositories as documented
-# in the README; a git dependency here would make pip clone them silently, with
-# no progress output and no way to retry just that step. open3d reads the
-# GraspNet object meshes during relabeling and timm backs the MobileSAM encoder.
+# See the README for graspnetAPI and MobileSAM installation.
 prepare = [
     "timm>=0.9",
     "open3d>=0.18",
 ]
 detectors = [
-    # HGGD and the standalone RNGNet decoder use Numba; HGGD additionally
-    # imports scikit-image for its released heatmap decoder.
+    # HGGD and RNGNet use Numba. HGGD also uses scikit-image.
     "Cython>=3.0",
     "numba>=0.60",
     "scikit-image>=0.22",
@@ -68,8 +63,5 @@ grare = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# -p no:… keeps third-party pytest plugins from being autoloaded. A sourced ROS 2
-# environment puts its site-packages on sys.path, and its launch_testing plugin
-# registers a pytest11 entry point that pytest then imports, failing on ROS
-# dependencies that have nothing to do with GraRe.
+# Disable ROS 2 launch plugins when running the GraRe test suite.
 addopts = "-ra -p no:launch -p no:launch_testing -p no:launch_testing_ros"

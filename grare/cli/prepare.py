@@ -364,12 +364,7 @@ def _visible_cuda_device_count() -> int:
 
 
 def _label_worker_cap() -> int:
-    """Memory-safe default for GraspNet/Dex-Net relabel workers.
-
-    A relabel worker owns a GraspNetEval instance and a scene/Dex-Net cache;
-    CPU quota alone is therefore not a safe upper bound. The cap can be raised
-    deliberately for a larger-memory host with GRARE_PREPARE_MAX_LABEL_WORKERS.
-    """
+    """Limit relabel workers, each with its own GraspNetEval and scene cache."""
     raw = os.environ.get("GRARE_PREPARE_MAX_LABEL_WORKERS", "20")
     try:
         return max(1, int(raw))
@@ -378,13 +373,7 @@ def _label_worker_cap() -> int:
 
 
 def _sam_worker_cap() -> int:
-    """Maximum MobileSAM processes permitted per visible GPU.
-
-    A single SAM process is the conservative default, because every process
-    owns a complete CUDA model.  Hosts with sufficient VRAM can deliberately
-    raise this for I/O-heavy object-cloud generation; the caller is still
-    responsible for benchmarking the selected value.
-    """
+    """Limit MobileSAM replicas per GPU using the override or the smallest GPU's VRAM."""
     raw = os.environ.get("GRARE_PREPARE_MAX_SAM_WORKERS")
     if raw is not None and raw.strip() != "":
         try:
@@ -392,10 +381,6 @@ def _sam_worker_cap() -> int:
         except ValueError:
             return 1
 
-    # Four MobileSAM contexts used about 21 GiB on the 32 GiB RTX 5090 and
-    # raised steady object-cloud throughput from about 3 to over 5 archives/s
-    # by overlapping I/O with GPU inference.  Keep conservative limits on
-    # smaller cards; users can always override through the variable above.
     try:
         import torch
 
@@ -424,12 +409,9 @@ def _default_prepare_workers(*, stage: str, sam_device: str, sam_enabled: bool) 
 
 
 def _effective_prepare_workers(requested: int, *, stage: str, sam_device: str, sam_enabled: bool) -> int:
-    """Prevent process oversubscription and one-GPU MobileSAM replication."""
+    """Limit preparation workers for the selected stage and device."""
     requested = max(1, int(requested))
     if sam_enabled and str(sam_device).strip().lower().startswith("cuda"):
-        # Each worker owns a complete MobileSAM model and CUDA context. Keep
-        # one process per device by default, but permit a deliberately raised
-        # per-device cap on high-VRAM hosts where input I/O leaves the GPU idle.
         replicas = _sam_worker_cap()
         limit = max(1, _visible_cuda_device_count()) * replicas
         reason = f"visible GPU count × SAM-worker cap ({replicas}/GPU)"

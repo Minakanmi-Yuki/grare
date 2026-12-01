@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
-# Publish only completed, supported detector/camera releases. The publisher
-# records immutable five-scene shards in the Hub index, so rerunning resumes.
+# Publish checkpoints, dumps, and features for each released detector and camera.
 set -euo pipefail
 
-if [[ -f /etc/network_turbo ]]; then
-  source /etc/network_turbo
+if [[ -n "${GRARE_ASSET_WORKSPACE:-}" ]]; then
+  source "$GRARE_ASSET_WORKSPACE/grare_paths.env"
 fi
-source "${GRARE_ASSET_WORKSPACE:-/root/autodl-tmp/grare-assets}/grare_paths.env"
-export HF_TOKEN="$(<"${HF_TOKEN_FILE:-/root/hf-token.txt}")"
-grare_python="${GRARE_PYTHON:-/root/miniconda3/envs/grare/bin/python}"
+for path_var in GRARE_OUTPUT_ROOT GRARE_DATA_ROOT GRARE_DUMP_ROOT GRASPNET_ROOT GRARE_POINT_MAE_CKPT; do
+  if [[ -z "${!path_var:-}" ]]; then
+    echo "Missing $path_var. Set GRARE_ASSET_WORKSPACE or source grare_paths.env." >&2
+    exit 2
+  fi
+done
+if [[ -z "${HF_TOKEN:-}" && -n "${HF_TOKEN_FILE:-}" ]]; then
+  HF_TOKEN="$(<"$HF_TOKEN_FILE")"
+fi
+: "${HF_TOKEN:?Set HF_TOKEN or provide HF_TOKEN_FILE.}"
+export HF_TOKEN
+grare_python="${GRARE_PYTHON:-python}"
 
 settings=(
   "graspnet_baseline realsense gn_realsense"

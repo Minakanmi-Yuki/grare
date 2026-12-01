@@ -22,7 +22,7 @@ authors:
   - family-names: Chen
     given-names: Shaofei
 preferred-citation:
-  type: article
+  type: conference-paper
   title: "GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors"
   authors:
     - family-names: Yuan
@@ -39,6 +39,6 @@ preferred-citation:
       given-names: Chenxi
     - family-names: Chen
       given-names: Shaofei
-  journal: "arXiv preprint arXiv:2608.00946"
-  year: 2026
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)"
+  year: 2027
   url: "https://arxiv.org/abs/2608.00946"
