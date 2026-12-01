@@ -11,8 +11,6 @@
   ·
   <a href="LICENSE"><img src="assets/badges/license-mit.svg" alt="MIT License"></a>
   ·
-  <a href="pyproject.toml"><img src="assets/badges/python-3.10.svg" alt="Python version 3.10 or newer"></a>
-  ·
   <a href="#citation"><img src="assets/badges/cite-bibtex.svg" alt="BibTeX citation"></a>
 </p>
 
