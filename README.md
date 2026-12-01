@@ -1,6 +1,6 @@
 # GraRe project website
 
-The public research project page for **GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors**.
+Project website for the AAAI 2027 paper **GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors**.
 
 - Website: https://minakanmi-yuki.github.io/grare/
 - Paper and supplementary material: https://arxiv.org/abs/2608.00946
