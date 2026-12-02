@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+
+from grare.cli.pack import _remove_packed_outputs
 from grare.cli.run import _eval_command, _pack_command, _pack_execution, _rerank_command, _train_command
 
 
@@ -101,6 +104,16 @@ def test_pack_execution_reuses_completed_output_and_replaces_partial_output(tmp_
     assert command is not None
     assert "--overwrite" in command
     assert skipped is None
+
+
+def test_pack_overwrite_preserves_files_if_an_entry_is_unexpected(tmp_path):
+    (tmp_path / "arrays").mkdir()
+    files = [tmp_path / "arrays" / "base_score.npy", tmp_path / "index.json", tmp_path / "notes.txt"]
+    for path in files:
+        path.write_bytes(b"preserve")
+    with pytest.raises(ValueError, match=r"notes\.txt.*refusing --overwrite"):
+        _remove_packed_outputs(tmp_path)
+    assert all(path.read_bytes() == b"preserve" for path in files)
 
 
 def test_rerank_command_uses_fixed_protocol_arguments() -> None:

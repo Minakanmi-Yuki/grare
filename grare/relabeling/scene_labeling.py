@@ -17,40 +17,6 @@ from tqdm import tqdm
 
 from grare.candidates import load_prediction_from_file
 
-_GRASPNET_API_IMPORT_ERROR: Exception | None = None
-
-try:
-    from graspnetAPI import GraspNetEval
-    from graspnetAPI.utils.config import get_config as get_graspnet_config
-    from graspnetAPI.utils.dexnet.grasping.grasp_quality_config import (
-        GraspQualityConfigFactory as GraspNetGraspQualityConfigFactory,
-    )
-    from graspnetAPI.utils.dexnet.grasping.quality import (
-        PointGraspMetrics3D as GraspNetPointGraspMetrics3D,
-    )
-    from graspnetAPI.utils.eval_utils import (
-        collision_detection as graspnet_collision_detection,
-        create_table_points,
-        get_grasp_score as graspnet_get_grasp_score,
-        transform_points as graspnet_transform_points,
-        voxel_sample_points as graspnet_voxel_sample_points,
-    )
-except ModuleNotFoundError as exc:  # pragma: no cover - exercised by import-only smoke tests
-    _GRASPNET_API_IMPORT_ERROR = exc
-    GraspNetEval = None  # type: ignore[assignment]
-    get_graspnet_config = None  # type: ignore[assignment]
-    GraspNetGraspQualityConfigFactory = None  # type: ignore[assignment]
-    GraspNetPointGraspMetrics3D = None  # type: ignore[assignment]
-
-    def _missing_graspnet_api(*args: Any, **kwargs: Any) -> Any:
-        _require_graspnet_api()
-
-    graspnet_collision_detection = _missing_graspnet_api
-    create_table_points = _missing_graspnet_api
-    graspnet_get_grasp_score = _missing_graspnet_api
-    graspnet_transform_points = _missing_graspnet_api
-    graspnet_voxel_sample_points = _missing_graspnet_api
-
 from .analytic_labeler import AnalyticLabelConfig, AnalyticLabeler
 
 
@@ -61,22 +27,9 @@ FEATURE_MAX_CHUNKS_PER_CHILD = 64
 MEMORY_RELEASE_INTERVAL = 8
 _PROGRESS_LOG_INTERVAL_SEC = float(os.environ.get("GRARE_PREPARE_LOG_EVERY_SEC", "30"))
 _PROGRESS_POLL_SEC = 5.0
-# Frames per pool task. GraspNet scenes contain 256 frames per camera. Keeping
-# a complete scene in one task is important: each worker owns a scene/Dex-Net
-# cache, so splitting one scene into many small tasks makes different workers
-# repeatedly voxelize and reload the same meshes, multiplying CPU, RAM and I/O.
-# Override for unusual datasets or for a small smoke test.
+# A 256-frame chunk keeps one GraspNet scene in the worker's mesh cache.
 RELABEL_CHUNK_SIZE = int(os.environ.get("GRARE_PREPARE_CHUNK_SIZE", "256"))
 FEATURE_CHUNK_SIZE = int(os.environ.get("GRARE_PREPARE_CHUNK_SIZE", "256"))
-
-
-def _require_graspnet_api() -> None:
-    if _GRASPNET_API_IMPORT_ERROR is None:
-        return
-    raise ModuleNotFoundError(
-        "graspnetAPI is required for GraspNet relabel/eval stages. "
-        "Install the public graspnetAPI package before running this stage."
-    ) from _GRASPNET_API_IMPORT_ERROR
 
 
 @dataclass(frozen=True)
@@ -309,12 +262,7 @@ class BatchAnalyticRelabeler:
         include_object_cloud: bool = True,
         object_cloud_save_path: str | Path | None = None,
     ) -> Path:
-        """Upgrade one legacy archive to the current schema in place of a relabel.
-
-        Reuses the legacy analytic labels + local_cloud verbatim and only
-        computes the two missing object-tier fields. Drops the deprecated
-        ``local_features`` channel (ShellAttn consumes xyz only).
-        """
+        """Add object assignments and object clouds to an existing labeled archive."""
         return self.labeler.augment_archive(
             candidate_path,
             save_path,
@@ -578,10 +526,7 @@ class BatchAnalyticRelabeler:
                 chunk_done = 0
                 started = time.perf_counter()
                 last_report = started
-                # `augment` commonly rewrites local-cloud archives in place
-                # while writing object_cloud to a sidecar. The main output
-                # tree therefore already contains every input archive before
-                # this stage starts and cannot represent its progress.
+                # Track in-place augmentation by counting completed object sidecars.
                 progress_root = (
                     object_cloud_root
                     if worker_mode == "augment" and object_cloud_root is not None
@@ -590,10 +535,7 @@ class BatchAnalyticRelabeler:
                 results = pool.imap_unordered(
                     _process_relabel_chunk, enumerate(relative_chunks, start=1)
                 )
-                # Report on a timer rather than per completed chunk. A chunk is
-                # many frames and one frame can take seconds, so waiting for a
-                # chunk to finish leaves minutes with no output at all. Counting
-                # the archives already on disk shows progress within a chunk.
+                # Poll the output tree for progress within each chunk.
                 while True:
                     try:
                         chunk_result = results.next(timeout=_PROGRESS_POLL_SEC)
@@ -851,15 +793,7 @@ class _BaseLabelBackend:
     def augment_object_fields(
         self, scene_id: int, frame_id: int, grasp_group_array: np.ndarray
     ) -> dict[str, np.ndarray]:
-        """Compute only the object-tier fields (object_assignments + object_cloud).
-
-        Used to upgrade a legacy v2 candidate archive (which already carries
-        the expensive analytic labels mu_min / is_collision / is_empty and the
-        local_cloud) to the current schema without re-running the BLAS-bound dexnet
-        force-closure + collision pass. We reuse the cached frame context for
-        the GT-model KD-tree (object_assignments) and the depth/RGB grids
-        (SAM object_cloud); neither depends on collision_detection.
-        """
+        """Compute object assignments and object clouds from cached frame geometry and RGB-D."""
         grasp_group_array = np.asarray(grasp_group_array, dtype=np.float32)
         if grasp_group_array.ndim != 2:
             raise ValueError("grasp_group_array must have rank 2")
@@ -1109,17 +1043,9 @@ class _BaseLabelBackend:
                 cluster_object_pts[cid] = obj_pts.astype(np.float32, copy=False)
         projected_at = time.perf_counter() if profile_object else 0.0
 
-        # MobileSAM runs in this single GPU process. The independent CPU FPS
-        # calls below used to be serial, leaving the host mostly idle while
-        # downsampling dozens of masks. NumPy releases the GIL in its vector
-        # operations, so a small thread pool improves throughput without
-        # replicating the SAM model or changing the selected points.
         if fps_jobs:
             job_points = [points for _, points in fps_jobs]
-            # The mask decoder already runs on CUDA.  Padding the independent
-            # masks into one batch lets the GPU perform the otherwise
-            # million-point FPS work in parallel, rather than sending dozens
-            # of small NumPy loops through a CPU thread pool.
+            # CUDA batches masks for FPS. CPU workers sample each mask independently.
             use_cuda_fps = str(cfg.sam.device).strip().lower().startswith("cuda")
             if use_cuda_fps:
                 sampled = _fps_downsample_points_cuda(job_points, P, device=cfg.sam.device)
@@ -1316,18 +1242,23 @@ class OnlineFeatureExtractor(_BaseLabelBackend):
 
 class _GraspNetLabelBackend(_BaseLabelBackend):
     max_width = 0.10
-    collision_detection = staticmethod(graspnet_collision_detection)
 
     def __init__(self, config: SceneLabelingConfig) -> None:
-        _require_graspnet_api()
+        try:
+            from graspnetAPI import GraspNetEval
+            from graspnetAPI.utils import eval_utils
+            from graspnetAPI.utils.config import get_config
+            from graspnetAPI.utils.dexnet.grasping.grasp_quality_config import GraspQualityConfigFactory
+        except ModuleNotFoundError as exc:
+            raise ModuleNotFoundError("GraspNet relabeling requires graspnetAPI and its dependencies.") from exc
+
         super().__init__(config)
+        self._eval_utils = eval_utils
+        self.collision_detection = eval_utils.collision_detection
         with _suppress_external_progress():
             self.evaluator = GraspNetEval(root=config.dataset_root, camera=config.camera, split=config.split)
-        self.force_closure_quality_config = _build_force_closure_config(
-            get_graspnet_config,
-            GraspNetGraspQualityConfigFactory,
-        )
-        score_impl = _fast_grasp_score if _fast_force_closure_enabled() else graspnet_get_grasp_score
+        self.force_closure_quality_config = _build_force_closure_config(get_config, GraspQualityConfigFactory)
+        score_impl = _fast_grasp_score if _fast_force_closure_enabled() else eval_utils.get_grasp_score
         self._get_grasp_score_impl = staticmethod(
             lambda dexgrasp, dexmodel, quality_config: score_impl(
                 dexgrasp,
@@ -1339,20 +1270,14 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
 
     def _load_scene_assets(self, scene_id: int, ann_id: int) -> tuple[list[np.ndarray], list[Any], tuple[int, ...]]:
         model_list, dexmodel_list, obj_list = self.evaluator.get_scene_models(scene_id, ann_id)
-        sampled_models = [graspnet_voxel_sample_points(model, self.config.voxel_size) for model in model_list]
+        sampled_models = [self._eval_utils.voxel_sample_points(model, self.config.voxel_size) for model in model_list]
         # obj_list contains the global GraspNet object ids (0..87) for the
         # frame's local index slots; the obj-id aux head consumes this.
         global_obj_ids = tuple(int(x) for x in obj_list)
         return sampled_models, dexmodel_list, global_obj_ids
 
     def _load_scene_object_assets(self, scene_id: int, ann_id: int) -> tuple[list[np.ndarray], tuple[int, ...]]:
-        """Load only object point clouds needed by object-only augmentation.
-
-        Unlike ``get_scene_models()``, this intentionally does not load Dex-Net
-        graspable objects. Object augmentation needs a KD-tree over posed model
-        points for object_assignments plus RGB/depth for SAM; Dex-Net models are
-        only needed by analytic collision and force-closure labels.
-        """
+        """Load voxelized object point clouds and their GraspNet IDs for augmentation."""
         import open3d as o3d
 
         obj_list, _, _, _ = self.evaluator.get_model_poses(scene_id, ann_id)
@@ -1362,7 +1287,7 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
             model_path = model_root / f"{int(obj_idx):03d}" / "nontextured.ply"
             model = o3d.io.read_point_cloud(str(model_path))
             points = np.asarray(model.points)
-            sampled_models.append(graspnet_voxel_sample_points(points, self.config.voxel_size))
+            sampled_models.append(self._eval_utils.voxel_sample_points(points, self.config.voxel_size))
         return sampled_models, tuple(int(x) for x in obj_list)
 
     def _load_sam_inputs(self, scene_id: int, frame_id: int) -> dict[str, np.ndarray | None]:
@@ -1397,11 +1322,11 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
         model_list, dexmodel_list, global_obj_ids = self._get_scene_assets(scene_id, ann_id=0)
         _, pose_list, camera_pose, align_mat = self.evaluator.get_model_poses(scene_id, frame_id)
         model_points = [
-            graspnet_transform_points(model, pose)
+            self._eval_utils.transform_points(model, pose)
             for model, pose in zip(model_list, pose_list)
         ]
         collision_scene_points = np.concatenate(model_points, axis=0)
-        table = create_table_points(
+        table = self._eval_utils.create_table_points(
             1.0,
             1.0,
             0.05,
@@ -1410,7 +1335,7 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
             dz=-0.05,
             grid_size=self.config.voxel_size,
         )
-        table_transform = graspnet_transform_points(table, np.linalg.inv(np.matmul(align_mat, camera_pose)))
+        table_transform = self._eval_utils.transform_points(table, np.linalg.inv(np.matmul(align_mat, camera_pose)))
         collision_scene_points = np.concatenate([collision_scene_points, table_transform], axis=0)
 
         observed_points, _ = self.evaluator.loadScenePointCloud(
@@ -1438,11 +1363,11 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
         model_list, dexmodel_list, global_obj_ids = self._get_scene_assets(scene_id, ann_id=0)
         _, pose_list, camera_pose, align_mat = self.evaluator.get_model_poses(scene_id, frame_id)
         model_points = [
-            graspnet_transform_points(model, pose)
+            self._eval_utils.transform_points(model, pose)
             for model, pose in zip(model_list, pose_list)
         ]
         collision_scene_points = np.concatenate(model_points, axis=0)
-        table = create_table_points(
+        table = self._eval_utils.create_table_points(
             1.0,
             1.0,
             0.05,
@@ -1451,7 +1376,7 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
             dz=-0.05,
             grid_size=self.config.voxel_size,
         )
-        table_transform = graspnet_transform_points(table, np.linalg.inv(np.matmul(align_mat, camera_pose)))
+        table_transform = self._eval_utils.transform_points(table, np.linalg.inv(np.matmul(align_mat, camera_pose)))
         collision_scene_points = np.concatenate([collision_scene_points, table_transform], axis=0)
 
         return _build_frame_context(
@@ -1485,7 +1410,7 @@ class _GraspNetLabelBackend(_BaseLabelBackend):
         model_list, global_obj_ids = self._get_scene_object_assets(scene_id, ann_id=0)
         _, pose_list, _, _ = self.evaluator.get_model_poses(scene_id, frame_id)
         model_points = [
-            graspnet_transform_points(model, pose)
+            self._eval_utils.transform_points(model, pose)
             for model, pose in zip(model_list, pose_list)
         ]
         sam_inputs = self._load_sam_inputs(scene_id, frame_id)
@@ -1695,14 +1620,7 @@ def _fps_downsample_points_cuda(
 
 
 def _fps_input_subset(points: np.ndarray, *, max_points: int) -> np.ndarray:
-    """Bound FPS cost with a deterministic, image-order stratified subset.
-
-    ``back_project_mask_to_points`` yields masked depth pixels in row-major
-    image order. Evenly spacing indices across that sequence therefore keeps
-    coverage over both image axes, unlike truncating a mask's first rows. The
-    subsequent farthest-point sampling remains unchanged and deterministic.
-    A non-positive limit opts out for exact legacy behaviour.
-    """
+    """Select evenly spaced points in image order when the positive FPS limit is exceeded."""
     limit = int(max_points)
     if limit <= 0 or len(points) <= limit:
         return points
@@ -1757,21 +1675,17 @@ def _fast_grasp_score(
     fc_list: tuple[float, ...],
     force_closure_quality_config: dict[float, Any],
 ) -> float:
-    """Equivalent GraspNet force-closure score with contacts computed once.
-
-    GraspNetAPI's get_grasp_score calls grasp_quality once per friction
-    coefficient. For the default force_closure metric that recomputes the same
-    finger contacts up to six times, even though the contacts do not depend on
-    the friction coefficient. Reusing contacts keeps the benchmark definition
-    unchanged while removing the largest relabel CPU hotspot.
-    """
+    """Compute GraspNet force closure across friction coefficients using one contact pair."""
     if not fc_list:
         return -1.0
+
+    from graspnetAPI.utils.dexnet.grasping.quality import PointGraspMetrics3D
+    from graspnetAPI.utils.eval_utils import get_grasp_score
 
     first_fc = float(round(float(fc_list[0]), 2))
     first_config = force_closure_quality_config[first_fc]
     if getattr(first_config, "quality_method", None) != "force_closure":
-        return float(graspnet_get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
+        return float(get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
 
     try:
         contacts_found, contacts = grasp.close_fingers(
@@ -1780,12 +1694,12 @@ def _fast_grasp_score(
             vis=False,
         )
     except Exception:
-        return float(graspnet_get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
+        return float(get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
 
     if not contacts_found:
         return -1.0
     if len(contacts) != 2:
-        return float(graspnet_get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
+        return float(get_grasp_score(grasp, obj, fc_list, force_closure_quality_config))
 
     quality = -1.0
     was_force_closure = False
@@ -1794,7 +1708,7 @@ def _fast_grasp_score(
         value_fc = float(round(float(fc), 2))
         previous_force_closure = was_force_closure
         was_force_closure = bool(
-            GraspNetPointGraspMetrics3D.force_closure(
+            PointGraspMetrics3D.force_closure(
                 contacts[0],
                 contacts[1],
                 value_fc,

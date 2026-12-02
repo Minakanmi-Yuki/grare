@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ import torch
 
 from .model import GraspRescorer
 from grare.relabeling.archive_io import load_meta as _load_meta
+from grare.utils.runtime import resolve_torch_device
 
 
 def rerank_archive(
@@ -30,7 +32,8 @@ def rerank_archive(
     The reported protocol uses z-score normalization and keeps every candidate.
     """
     archive_path = Path(archive_path)
-    with np.load(archive_path, allow_pickle=True) as archive:
+    with ExitStack() as stack:
+        archive = stack.enter_context(np.load(archive_path, allow_pickle=True))
         meta = _load_meta(archive)
         features_archive = archive
         if "local_cloud" not in archive.files:
@@ -42,7 +45,7 @@ def rerank_archive(
             features_path = Path(features_archive_path)
             if not features_path.is_file():
                 raise FileNotFoundError(f"features archive not found: {features_path}")
-            features_archive = np.load(features_path, allow_pickle=True)
+            features_archive = stack.enter_context(np.load(features_path, allow_pickle=True))
 
         base_scores = archive["base_scores"].astype(np.float32, copy=False)
         pose_features = _build_pose_features(
@@ -91,7 +94,7 @@ def rerank_archive(
     if score_normalization != "zscore":
         raise ValueError("the published GraRe protocol uses score_normalization='zscore'")
 
-    device_obj = torch.device(device if torch.cuda.is_available() else "cpu")
+    device_obj = resolve_torch_device(device)
     model.to(device_obj)
     model.eval()
     with torch.inference_mode():

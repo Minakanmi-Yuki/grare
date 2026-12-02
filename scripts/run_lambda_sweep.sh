@@ -49,26 +49,21 @@ fi
 
 for config in "${configs[@]}"; do
   for lambda in "${lambdas[@]}"; do
-    lambda_tag="${lambda/./p}"
-    prediction_dir="${GRARE_OUTPUT_ROOT}/predictions/${config}_lambda_${lambda_tag}"
-    evaluation_dir="${GRARE_OUTPUT_ROOT}/evaluation/${config}_lambda_${lambda_tag}"
+    run=(
+      "$grare_run" --config "configs/${config}.yaml"
+      --set "rerank.lambda=$lambda" --set "eval.proc=$eval_proc"
+    )
+    evaluation_dir="$("${run[@]}" --print-stage-dir eval)"
     if [[ -f "${evaluation_dir}/per_scene_raw.json" ]]; then
       echo "[lambda] complete ${config} lambda=${lambda}"
       continue
     fi
+    prediction_dir="$("${run[@]}" --print-stage-dir rerank)"
     if [[ ! -f "${prediction_dir}/rerank_summary.json" ]]; then
       echo "[lambda] rerank ${config} lambda=${lambda}"
-      "${grare_run}" --config "configs/${config}.yaml" \
-        --set "rerank.lambda=${lambda}" \
-        --set "eval.proc=${eval_proc}" \
-        --start-from rerank \
-        --stop-after rerank
+      "${run[@]}" --start-from rerank --stop-after rerank
     fi
     echo "[lambda] eval ${config} lambda=${lambda}"
-    "${grare_run}" --config "configs/${config}.yaml" \
-      --set "rerank.lambda=${lambda}" \
-      --set "eval.proc=${eval_proc}" \
-      --start-from eval \
-      --stop-after eval
+    "${run[@]}" --start-from eval --stop-after eval
   done
 done

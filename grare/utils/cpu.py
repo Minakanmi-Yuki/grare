@@ -19,19 +19,18 @@ def cgroup_cpu_quota() -> float | None:
     # cgroup v2: "<quota> <period>", or "max <period>" when unlimited.
     v2 = Path("/sys/fs/cgroup/cpu.max")
     try:
-        quota_text, period_text = v2.read_text().split()[:2]
-        if quota_text != "max":
-            period = float(period_text)
-            if period > 0:
-                return float(quota_text) / period
-        return None
+        quota_text, period_text = v2.read_text().split()
+        if quota_text == "max":
+            return None
+        quota, period = int(quota_text), int(period_text)
+        return quota / period if quota > 0 and period > 0 else None
     except (OSError, ValueError):
         pass
 
     # cgroup v1: separate quota and period files; -1 means unlimited.
     try:
-        quota = float(Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us").read_text().strip())
-        period = float(Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").read_text().strip())
+        quota = int(Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us").read_text())
+        period = int(Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").read_text())
         if quota > 0 and period > 0:
             return quota / period
     except (OSError, ValueError):

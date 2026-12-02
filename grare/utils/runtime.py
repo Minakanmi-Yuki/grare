@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 import os
+from typing import TYPE_CHECKING
+import warnings
+
+if TYPE_CHECKING:
+    import torch
 
 
 def configure_thread_pools() -> None:
@@ -13,3 +18,17 @@ def configure_thread_pools() -> None:
         "NUMEXPR_NUM_THREADS",
     ):
         os.environ.setdefault(variable, "1")
+
+
+def resolve_torch_device(requested: str) -> torch.device:
+    import torch
+
+    device = torch.device(requested)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        warnings.warn(
+            f"CUDA is unavailable. Using CPU for requested device {device}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return torch.device("cpu")
+    return device

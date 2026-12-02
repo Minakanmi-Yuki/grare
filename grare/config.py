@@ -101,17 +101,34 @@ def load_config(
     allow_missing_environment: bool = False,
 ) -> dict[str, Any]:
     config = _load_yaml(Path(path), set())
+    rerank = config.get("rerank")
+    default_lambda = rerank.get("lambda", 1.0) if isinstance(rerank, dict) else 1.0
+    if isinstance(default_lambda, str) and "REQUIRED_OVERRIDE" in default_lambda:
+        default_lambda = 1.0
     for specification in overrides or []:
         if "=" not in specification:
             raise ValueError(f"override must be key=value: {specification!r}")
         key, raw = specification.split("=", 1)
         _set_dotted(config, key, yaml.safe_load(raw))
+    config["_default_rerank_lambda"] = default_lambda
     config = _expand_environment(config, allow_missing=allow_missing_environment)
     validate_config(config)
     return config
 
 
+def _check_placeholders(value: Any, path: str) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            _check_placeholders(child, f"{path}.{key}" if path else str(key))
+    elif isinstance(value, (list, tuple)):
+        for index, child in enumerate(value):
+            _check_placeholders(child, f"{path}.{index}")
+    elif isinstance(value, str) and "REQUIRED_OVERRIDE" in value:
+        raise ValueError(f"{path} contains an unresolved REQUIRED_OVERRIDE")
+
+
 def validate_config(config: dict[str, Any]) -> None:
+    _check_placeholders(config, "")
     for key in ("name", "detector", "camera", "paths", "train", "rerank", "eval"):
         if key not in config:
             raise ValueError(f"configuration is missing top-level key: {key}")

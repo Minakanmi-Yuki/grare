@@ -35,6 +35,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--set", action="append", default=[], dest="overrides")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--print-stage-dir",
+        choices=("rerank", "eval"),
+        help="Print the selected stage's output directory and exit.",
+    )
     return parser.parse_args()
 
 
@@ -160,22 +165,15 @@ def _is_detector_baseline(config: dict[str, Any]) -> bool:
 def _lambda_artifact_suffix(config: dict[str, Any]) -> str:
     """Return the output suffix for a non-default score-fusion weight."""
     weight = float(config["rerank"]["lambda"])
-    if weight == 1.0:
-        return ""
     if weight == 0.0:
         return "_detector_baseline"
-    # Twelve significant figures is ample for an explicit YAML/CLI ablation
-    # while keeping portable directory names such as ``lambda_0p2``.
+    if weight == float(config.get("_default_rerank_lambda", 1.0)):
+        return ""
     return "_lambda_" + format(weight, ".12g").replace(".", "p")
 
 
 def _stage_dir(config: dict[str, Any], key: str) -> Path:
-    """Keep every score-fusion ablation out of reported artifact directories.
-
-    All ablations consume the same features and checkpoint. Writing them to the
-    reported GraRe directories would silently overwrite the results that the
-    lambda sweep is meant to compare against.
-    """
+    """Resolve a stage's output directory for the selected fusion weight."""
     directory = Path(config["paths"][key])
     return directory.with_name(directory.name + _lambda_artifact_suffix(config))
 
@@ -247,6 +245,9 @@ def main() -> int:
         args.overrides,
         allow_missing_environment=args.dry_run,
     )
+    if args.print_stage_dir:
+        print(_stage_dir(config, f"{args.print_stage_dir}_dir"))
+        return 0
     start = STAGES.index(args.start_from)
     stop = STAGES.index(args.stop_after)
     if stop < start:

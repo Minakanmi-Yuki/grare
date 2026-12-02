@@ -135,7 +135,8 @@ def run_epoch(
     has_empty = criteria.lambda_empty > 0
 
     for batch_idx, batch in enumerate(loader, start=1):
-        processed_batches = batch_idx
+        if batch["pose_features"].shape[0] == 0:
+            continue
         pose_features = batch["pose_features"].to(device, non_blocking=True)
         local_cloud = batch["local_cloud"].to(device, non_blocking=True)
         cloud_mask = batch.get("cloud_mask")
@@ -239,6 +240,7 @@ def run_epoch(
                     optimizer.step()
 
         batch_size = int(target.numel())
+        processed_batches += 1
         total_count += batch_size
         bs = float(batch_size)
         with torch.no_grad():
@@ -283,6 +285,8 @@ def run_epoch(
             }, ensure_ascii=False), flush=True)
             last_progress = now
 
+    if training and total_count == 0:
+        raise ValueError("Training epoch processed no samples. Check the dataset or lower train.batch_size.")
     denom = max(total_count, 1)
     epoch_sec = time.perf_counter() - epoch_start
     accum = torch.stack([

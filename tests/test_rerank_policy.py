@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import numpy as np
+import pytest
 import torch
 
 from grare.rescoring.inference import rerank_archive
@@ -223,6 +224,31 @@ class RerankProtocolTests(unittest.TestCase):
             _zscore(expected_scores)[expected_order],
             rtol=1e-6,
         )
+
+
+@pytest.mark.parametrize("missing_cloud", [False, True])
+def test_feature_sidecar_closes_on_success_and_error(tmp_path, monkeypatch, missing_cloud):
+    source = tmp_path / "candidate.npz"
+    sidecar = tmp_path / "features.npz"
+    np.savez(source, base_scores=[0.5], grasp_widths=[0.05], grasp_poses=np.eye(4)[None],
+             grasp_group_array=np.zeros((1, 17)))
+    np.savez(sidecar, **({} if missing_cloud else {"local_cloud": np.zeros((1, 4, 3))}))
+    opened = {}
+    load = np.load
+
+    def track_load(path, **kwargs):
+        opened[path] = load(path, **kwargs)
+        return opened[path]
+
+    monkeypatch.setattr(np, "load", track_load)
+    if missing_cloud:
+        with pytest.raises(KeyError, match="local_cloud"):
+            rerank_archive(source, _DummyModel([0.2]), features_archive_path=sidecar)
+    else:
+        result = rerank_archive(source, _DummyModel([0.2]), features_archive_path=sidecar)
+        assert result["candidate_count"] == 1
+    assert set(opened) == {source, sidecar}
+    assert all(archive.zip is None for archive in opened.values())
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ import os
 from pathlib import Path
 import time
 
-from grare.utils.runtime import configure_thread_pools
+from grare.utils.runtime import configure_thread_pools, resolve_torch_device
 
 configure_thread_pools()
 
@@ -98,7 +98,7 @@ def main() -> int:
 
     args = parse_args()
     os.environ["GRARE_ARCHIVE_FORMAT"] = normalize_archive_format(args.archive_format)
-    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    device = resolve_torch_device(args.device)
     enc = build_encoder(args, device)
 
     root = Path(args.archive_root)
@@ -118,14 +118,7 @@ def main() -> int:
     pending_rows = 0
 
     def flush_pending() -> None:
-        """Run one fused Point-MAE batch, then write each archive sidecar.
-
-        Detector archives are usually only a few hundred candidates, so the
-        old loop launched one GPU forward per archive and rarely reached the
-        configured batch size. Accumulating adjacent archives keeps the frozen
-        backbone on large kernels while retaining the same per-archive output
-        layout and resume semantics.
-        """
+        """Batch candidates across archives and write pooled features to each sidecar."""
         nonlocal pending, pending_rows, processed, total_rows
         if not pending:
             return

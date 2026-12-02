@@ -17,6 +17,7 @@ from .checkpoints import _save_checkpoint, load_model_checkpoint, load_training_
 from .model import GraspRescorer
 from .training_core import MultiTaskCriteria, _resolve_amp, run_epoch
 from ..utils.experiment_logging import append_jsonl
+from ..utils.runtime import resolve_torch_device
 
 
 @dataclass(frozen=True)
@@ -180,7 +181,7 @@ def train_model(
             print(f"[trainer] TensorBoard disabled: {exc}", flush=True)
             tb_writer = None
 
-    device = torch.device(config.device if torch.cuda.is_available() else "cpu")
+    device = resolve_torch_device(config.device)
     if device.type == "cuda":
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True

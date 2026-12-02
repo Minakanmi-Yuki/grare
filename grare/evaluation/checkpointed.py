@@ -5,16 +5,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import tempfile
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from graspnetAPI.grasp import GraspGroup
-from graspnetAPI.utils.eval_utils import (
-    eval_grasp,
-    get_scene_name,
-    transform_points,
-)
+if TYPE_CHECKING:
+    from graspnetAPI import GraspNetEval
 
 TOTAL_ANN = 256
 TOP_K = 50
@@ -58,10 +54,10 @@ def valid_npy(path: Path, shape: tuple[int, ...]) -> bool:
     if not path.is_file() or path.stat().st_size <= 0:
         return False
     try:
-        arr = np.load(path, mmap_mode="r")
+        return np.lib.format.open_memmap(path, mode="r").shape == shape
     except Exception:
         return False
-    return tuple(arr.shape) == shape
+
 
 def evaluate_annotation(
     evaluator: GraspNetEval,
@@ -75,6 +71,9 @@ def evaluate_annotation(
     *,
     max_width: float = 0.1,
 ) -> np.ndarray:
+    from graspnetAPI.grasp import GraspGroup
+    from graspnetAPI.utils.eval_utils import eval_grasp, get_scene_name, transform_points
+
     dump_root = Path(dump_folder)
     grasp_path = dump_root / get_scene_name(scene_id) / f"{ann_id:04d}.npy"
     if not grasp_path.is_file():

@@ -10,11 +10,11 @@ import time
 from typing import Any
 
 import numpy as np
-import torch
 
 from grare.rescoring import load_model_checkpoint, rerank_archive
 from grare.utils.benchmark_protocol import filter_archive_paths_by_camera
 from grare.utils.experiment_logging import append_jsonl, numeric_stats, reset_jsonl, timestamp, write_json
+from grare.utils.runtime import resolve_torch_device
 
 
 def parse_args() -> argparse.Namespace:
@@ -130,7 +130,8 @@ def main() -> int:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
-    model = load_model_checkpoint(args.checkpoint, device=args.device if torch.cuda.is_available() else "cpu")
+    device = str(resolve_torch_device(args.device))
+    model = load_model_checkpoint(args.checkpoint, device=device)
 
     for archive_path in archive_paths:
         features_archive_path = None
@@ -142,7 +143,7 @@ def main() -> int:
         result = rerank_archive(
             archive_path,
             model,
-            device=args.device,
+            device=device,
             features_archive_path=features_archive_path,
             object_pooled_archive_path=object_pooled_archive_path,
             require_object_pooled=args.require_object_pooled,
@@ -333,10 +334,8 @@ def _worker_main(payload: dict[str, Any]) -> dict[str, Any]:
     worker_id = int(payload["worker_id"])
     paths = [Path(path) for path in payload["archive_paths"]]
     options = payload["options"]
-    model = load_model_checkpoint(
-        options["checkpoint"],
-        device=options["device"] if torch.cuda.is_available() else "cpu",
-    )
+    device = str(resolve_torch_device(options["device"]))
+    model = load_model_checkpoint(options["checkpoint"], device=device)
     input_root = Path(options["input_root"])
     output_root = Path(options["output_root"])
     features_root = None if options["features_root"] is None else Path(options["features_root"])
@@ -357,7 +356,7 @@ def _worker_main(payload: dict[str, Any]) -> dict[str, Any]:
         result = rerank_archive(
             archive_path,
             model,
-            device=options["device"],
+            device=device,
             features_archive_path=features_archive_path,
             object_pooled_archive_path=object_pooled_archive_path,
             require_object_pooled=bool(options.get("require_object_pooled", False)),

@@ -160,14 +160,7 @@ class AnalyticLabeler:
         include_object_cloud: bool = True,
         object_cloud_save_path: str | Path | None = None,
     ) -> Path:
-        """Upgrade a legacy archive to the current schema.
-
-        The legacy archive already carries the expensive analytic labels
-        (mu_min / is_collision / is_empty) and local_cloud. We reuse those
-        verbatim and only call ``augment_fn`` to compute the two object-tier
-        fields the v2 schema lacked. The deprecated ``local_features`` channel
-        is dropped (ShellAttn consumes xyz only).
-        """
+        """Add object-tier fields while preserving analytic labels and local points."""
         candidate_path = Path(candidate_path)
         with np.load(candidate_path, allow_pickle=True) as candidate:
             meta = _load_meta(candidate)

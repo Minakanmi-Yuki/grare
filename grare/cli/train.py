@@ -34,6 +34,7 @@ from grare.rescoring import GraspRescorer, RescorerConfig, TrainerConfig, train_
 from grare.rescoring.trainer import set_seed
 from grare.utils.experiment_logging import timestamp
 from grare.utils.benchmark_protocol import filter_archive_paths_by_camera
+from grare.utils.runtime import resolve_torch_device
 
 class ArchiveIndexBatchSampler(Sampler[list[int]]):
     def __init__(
@@ -553,7 +554,7 @@ def main() -> int:
         else None
     )
     dataset_bytes = train_dataset.tensor_bytes() + (val_dataset.tensor_bytes() if val_dataset is not None else 0)
-    train_device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    train_device = resolve_torch_device(args.device)
     cache_device = resolve_cache_device(args.cache_device, train_device)
     if dataset_mode == "eager_tensor" and cache_device != train_dataset.device:
         train_dataset.cache_tensors_(cache_device)
@@ -719,7 +720,7 @@ def main() -> int:
         score_collapse_std_threshold=float(args.score_collapse_std_threshold),
         success_mu_thresh=args.success_mu_thresh,
         seed=args.seed,
-        device=args.device,
+        device=str(train_device),
         amp=args.amp,
         resume_from=args.resume_from,
         lambda_collision=float(args.lambda_collision),

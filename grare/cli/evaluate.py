@@ -239,7 +239,6 @@ def _evaluate_checkpointed(args: argparse.Namespace) -> np.ndarray:
     queue = list(pending)
 
     def launch(scene_id: int) -> None:
-        log = (log_dir / f"scene_{scene_id:04d}.log").open("a", encoding="utf-8")
         command = [
             sys.executable, "-m", "grare.cli.evaluate",
             "--dataset-root", str(args.dataset_root),
@@ -251,7 +250,8 @@ def _evaluate_checkpointed(args: argparse.Namespace) -> np.ndarray:
             "--checkpoint-dir", str(checkpoint),
             "--worker-scene-id", str(scene_id),
         ]
-        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+        with (log_dir / f"scene_{scene_id:04d}.log").open("a", encoding="utf-8") as log:
+            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         done = sum(
             1 for ann_id in range(TOTAL_ANN)
             if valid_npy(ann_path(checkpoint, scene_id, ann_id), ANN_SHAPE)

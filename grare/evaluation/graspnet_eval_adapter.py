@@ -4,8 +4,6 @@ from pathlib import Path
 from typing import Callable
 import numpy as np
 
-from graspnetAPI import GraspNetEval
-
 from .common import EvaluationSummary, save_summary, summarize_topk_accuracy
 
 
@@ -17,6 +15,8 @@ class GraspNetEvalAdapter:
         split: str = "test",
         scene_ids: list[int] | None = None,
     ) -> None:
+        from graspnetAPI import GraspNetEval
+
         self.dataset_root = dataset_root
         self.camera = camera
         self.split = split

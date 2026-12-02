@@ -60,6 +60,28 @@ class ModelSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "object_cloud or object_pooled"):
             m(pose, lc, cloud_mask=mask)
 
+    def test_empty_local_shells_and_zero_object_cloud(self):
+        model = GraspRescorer(self._make())
+        pose, local, mask, _ = self._batch()
+        mask[0] = False
+        local.requires_grad_()
+        objects = torch.zeros_like(local, requires_grad=True)
+        geometry = model.geometry_encoder(local, mask)
+        self.assertEqual(torch.count_nonzero(geometry[0]).item(), 0)
+        self.assertGreater(torch.count_nonzero(geometry[1]).item(), 0)
+
+        heads = model(pose, local, cloud_mask=mask, object_cloud=objects)
+        for output in heads.values():
+            self.assertTrue(torch.isfinite(output).all())
+        sum(output.square().mean() for output in heads.values()).backward()
+        for name, parameter in model.named_parameters():
+            if parameter.requires_grad:
+                self.assertIsNotNone(parameter.grad, name)
+                self.assertTrue(torch.isfinite(parameter.grad).all(), name)
+        for input_tensor in (local, objects):
+            self.assertIsNotNone(input_tensor.grad)
+            self.assertTrue(torch.isfinite(input_tensor.grad).all())
+
 
 if __name__ == "__main__":
     unittest.main()
