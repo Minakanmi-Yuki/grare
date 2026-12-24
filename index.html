@@ -201,15 +201,6 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .overview-status { text-align:center; color:var(--muted); }
 
 /* Video Demo (Frameless, zero black bars) */
-.demo-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
-.showcase-ext {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-  border-radius: 999px; border: 1px solid var(--border); background: #fff;
-  font-size: .8rem; font-weight: 560; color: var(--muted); box-shadow: var(--shadow);
-  transition: border-color .16s ease, color .16s ease, transform .16s ease;
-}
-.showcase-ext svg { width: 15px; height: 15px; flex: none; }
-.showcase-ext:hover { border-color: var(--accent); color: var(--ink); transform: translateY(-1px); }
 .video-showcase {
   background: #F8F8EE; border: 1px solid var(--border);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
@@ -473,7 +464,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .figure-open:hover :is(img, .enlarge-icon), .action:hover, .showcase-ext:hover { transform: none; }
+  .figure-open:hover :is(img, .enlarge-icon), .action:hover { transform: none; }
 }
 
 .plot { display: block; height: auto; margin: auto; font: 14px Inter, sans-serif; font-variant-numeric: tabular-nums; }
@@ -651,12 +642,8 @@ body:has(dialog[open]) { overflow: hidden; }
   </section>
 
   <section id="demo" aria-labelledby="demo-heading">
-    <div class="section-head demo-head">
+    <div class="section-head">
       <div><p class="eyebrow">02 · Demo</p><h2 id="demo-heading">Video Demo</h2></div>
-      <a class="showcase-ext" href="https://youtu.be/8q7RYite5c4" target="_blank" rel="noopener noreferrer">
-        <svg class="brand-yt" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-        Full Paper Video (5:18) on YouTube ↗
-      </a>
     </div>
     <div class="video-showcase">
       <div class="showcase-frame">

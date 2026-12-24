@@ -191,15 +191,6 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .overview-status { text-align:center; color:var(--muted); }
 
 /* Video Demo (Frameless, zero black bars) */
-.demo-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
-.showcase-ext {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-  border-radius: 999px; border: 1px solid var(--border); background: #fff;
-  font-size: .8rem; font-weight: 560; color: var(--muted); box-shadow: var(--shadow);
-  transition: border-color .16s ease, color .16s ease, transform .16s ease;
-}
-.showcase-ext svg { width: 15px; height: 15px; flex: none; }
-.showcase-ext:hover { border-color: var(--accent); color: var(--ink); transform: translateY(-1px); }
 .video-showcase {
   background: #F8F8EE; border: 1px solid var(--border);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
@@ -463,7 +454,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .figure-open:hover :is(img, .enlarge-icon), .action:hover, .showcase-ext:hover { transform: none; }
+  .figure-open:hover :is(img, .enlarge-icon), .action:hover { transform: none; }
 }
 
 .plot { display: block; height: auto; margin: auto; font: 14px Inter, sans-serif; font-variant-numeric: tabular-nums; }
