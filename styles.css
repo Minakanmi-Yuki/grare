@@ -102,6 +102,12 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   font: 550 1rem/1.4 var(--serif); font-style: italic;
   color: var(--accent-deep); letter-spacing: .005em;
 }
+.venue-line span { white-space: nowrap; }
+.venue-line strong {
+  display: inline-block; vertical-align: .08em; margin-left: 5px; padding: 3px 8px;
+  font: 650 .75rem/1.2 var(--sans); letter-spacing: .045em; text-transform: uppercase;
+  color: white; background: var(--accent); border-radius: 4px;
+}
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 20px; }
 .action, #copy-citation, .light-controls button, .pill-btn {
   background: #fff; border: 1px solid var(--border); border-radius: 7px; font-weight: 560;
