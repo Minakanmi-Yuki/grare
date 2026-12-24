@@ -112,11 +112,12 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   font: 550 1rem/1.4 var(--serif); font-style: italic;
   color: var(--accent-deep); letter-spacing: .005em;
 }
-.venue-line span { white-space: nowrap; }
-.venue-line strong {
-  display: inline-block; vertical-align: .08em; margin-left: 5px; padding: 3px 8px;
-  font: 650 .75rem/1.2 var(--sans); letter-spacing: .045em; text-transform: uppercase;
-  color: white; background: var(--accent); border-radius: 4px;
+.venue-line strong { font-weight: 650; font-style: normal; white-space: nowrap; color: var(--accent); }
+.venue-line strong::before { content: "·"; margin: 0 .48em 0 .22em; color: var(--muted); }
+@media (max-width: 600px) {
+  .venue-line { text-wrap: balance; }
+  .venue-line strong { display: block; margin-top: 3px; }
+  .venue-line strong::before { content: none; }
 }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 20px; }
 .action, #copy-citation, .light-controls button, .pill-btn {
@@ -588,7 +589,7 @@ body:has(dialog[open]) { overflow: hidden; }
         <p><sup>2</sup> Faculty of Engineering and Information Technology, The University of Melbourne</p>
         <p class="author-notes"><sup>*</sup> Equal contribution <span>&middot;</span> <sup>&dagger;</sup> Corresponding author</p>
       </div>
-      <p class="venue-line">AAAI Conference on Artificial Intelligence <span>(AAAI) 2027 <strong>Oral</strong></span></p>
+      <p class="venue-line">AAAI Conference on Artificial Intelligence (AAAI) 2027 <strong>Oral Presentation</strong></p>
       <div class="actions">
         <a class="action action-primary" href="https://arxiv.org/abs/2608.00946" target="_blank" rel="noopener noreferrer">
           <svg class="brand-arxiv" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg>
