@@ -162,7 +162,15 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--accent);
   border-radius: 14px; padding: 26px 32px; box-shadow: var(--shadow);
 }
-.abstract-card p { font: 400 1.03rem/1.75 var(--serif); color: #242E2B; text-wrap: pretty; }
+.abstract-card p { font: 400 1.03rem/1.75 var(--serif); color: #242E2B;
+  text-align: justify;
+  text-align-last: start;
+  text-wrap: pretty;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  word-break: normal;
+}
 .abstract-card strong { font-weight: 600; color: var(--ink); }
 
 .compare-card {

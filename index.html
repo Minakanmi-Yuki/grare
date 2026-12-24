@@ -172,7 +172,15 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--accent);
   border-radius: 14px; padding: 26px 32px; box-shadow: var(--shadow);
 }
-.abstract-card p { font: 400 1.03rem/1.75 var(--serif); color: #242E2B; text-wrap: pretty; }
+.abstract-card p { font: 400 1.03rem/1.75 var(--serif); color: #242E2B;
+  text-align: justify;
+  text-align-last: start;
+  text-wrap: pretty;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  word-break: normal;
+}
 .abstract-card strong { font-weight: 600; color: var(--ink); }
 
 .compare-card {
@@ -678,7 +686,7 @@ body:has(dialog[open]) { overflow: hidden; }
   <section id="overview" aria-labelledby="overview-heading">
     <div class="section-head"><p class="eyebrow">01 · Overview</p><h2 id="overview-heading">Abstract</h2></div>
     <div class="abstract-card">
-      <p>Existing 6-DoF grasp detectors typically rank grasp candidates by detector confidence. However, our analysis on GraspNet-1Billion shows that detector confidence is often poorly aligned with grasp quality, leaving successful grasp candidates at low ranks. Motivated by this observation, we study whether learned re-ranking can improve candidate ordering while keeping detector parameters and grasp candidates unchanged. We propose <strong>GraRe</strong>, which estimates grasp quality from candidate attributes, shell-stratified local geometry, and object context. Candidate attributes condition the local geometric and object-context representations, and a Transformer fuses all three feature types. The predicted quality is combined with detector confidence to produce the final ranking. Experiments on GraspNet-1Billion with five frozen detectors show consistent improvements across all nine detector–camera configurations, with gains of up to <strong>+13.56 Average AP</strong>. Real-robot experiments on a UR3 arm further demonstrate robust grasping and tabletop clearing in cluttered scenes.</p>
+      <p>Exist&shy;ing 6-DoF grasp detec&shy;tors typ&shy;i&shy;cally rank grasp can&shy;di&shy;dates by detec&shy;tor con&shy;fi&shy;dence. How&shy;ever, our anal&shy;y&shy;sis on GraspNet-1Billion shows that detec&shy;tor con&shy;fi&shy;dence is often poorly aligned with grasp qual&shy;ity, leav&shy;ing suc&shy;cess&shy;ful grasp can&shy;di&shy;dates at low ranks. Moti&shy;vated by this obser&shy;va&shy;tion, we study whether learned re-rank&shy;ing can improve can&shy;di&shy;date order&shy;ing while keep&shy;ing detec&shy;tor param&shy;e&shy;ters and grasp can&shy;di&shy;dates unchanged. We pro&shy;pose <strong>GraRe</strong>, which esti&shy;mates grasp qual&shy;ity from can&shy;di&shy;date attrib&shy;utes, shell-strat&shy;i&shy;fied local geom&shy;e&shy;try, and object con&shy;text. Can&shy;di&shy;date attrib&shy;utes con&shy;di&shy;tion the local geo&shy;met&shy;ric and object-con&shy;text rep&shy;re&shy;sen&shy;ta&shy;tions, and a Trans&shy;former fuses all three fea&shy;ture types. The pre&shy;dicted qual&shy;ity is com&shy;bined with detec&shy;tor con&shy;fi&shy;dence to pro&shy;duce the final rank&shy;ing. Exper&shy;i&shy;ments on GraspNet-1Billion with five frozen detec&shy;tors show con&shy;sis&shy;tent improve&shy;ments across all nine detec&shy;tor–cam&shy;era con&shy;fig&shy;u&shy;ra&shy;tions, with gains of up to <strong>+13.56 Average&nbsp;AP</strong>. Real-robot exper&shy;i&shy;ments on a UR3 arm fur&shy;ther dem&shy;on&shy;strate robust grasp&shy;ing and table&shy;top clear&shy;ing in clut&shy;tered scenes.</p>
     </div>
 
     <div class="compare-card">
