@@ -315,12 +315,14 @@ Training was performed on a system with one NVIDIA GeForce RTX 5090 GPU
 ## Citation
 
 ```bibtex
-@inproceedings{yuan2027grare,
-  title     = {{GraRe}: Grasp Candidate Re-Ranking for Frozen {6-DoF} Grasp Detectors},
-  author    = {Yuan, Jibao and Zhao, Yuhui and Lv, Yinzhen and Xu, Chao and
-               Li, Shun and Deng, Chenxi and Chen, Shaofei},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
-  year      = {2027},
-  url       = {https://arxiv.org/abs/2608.00946}
+@misc{yuan2026graregraspcandidatereranking,
+  title         = {{GraRe}: Grasp Candidate Re-Ranking for Frozen {6-DoF} Grasp Detectors},
+  author        = {Jibao Yuan and Yuhui Zhao and Yinzhen Lv and Chao Xu and
+                 Shun Li and Chenxi Deng and Shaofei Chen},
+  year          = {2026},
+  eprint        = {2608.00946},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2608.00946},
 }
 ```
