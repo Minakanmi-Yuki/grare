@@ -313,29 +313,44 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 #ablations td:last-child{color:#11685c;font-weight:600}
 #ablations .full td:last-child,#ablations .base td:last-child{color:#6c7b77}
 #ablations .loss-val{display:inline-block;min-width:4ch;text-align:right}
-#ablations .key{white-space:nowrap}
-#ablations td i{margin:0 4px}
-#ablations .mini{display:none}
-@media(max-width:1040px){
-#ablations thead th:last-child{white-space:normal}
-#ablations header{align-items:start;flex-direction:column}
-#ablations td b{display:block}
-#ablations td i{display:none}
-#ablations .loss{display:block;margin:3px auto 0;width:85%}
-#ablations table{table-layout:fixed}
-#ablations th:first-child{width:23%;white-space:normal}
-#ablations td,#ablations th{padding:5px 1px}
-#ablations .loss-val{text-align:center;min-width:0}
+#ablations header { flex-direction:row; align-items:end; gap:4px 12px; margin-bottom:8px; }
+#ablations .key { white-space:nowrap; margin-left:auto; font-size:14px; }
+#ablations .benchmark-finding { margin-top:4px; }
+#ablations :is(td,th) { padding-block:5px; }
+#ablations td i { margin:0 3px; display:inline; color:#82938d; }
+#ablations td b { display:inline; }
+#ablations .mini { display:none; }
+@media(max-width:1020px){
+  #ablations table { font-size:clamp(12px,1.55vw,15px); }
+  #ablations :is(td,th,th:first-child) { padding:5px 3px; }
+  #ablations td i { margin:0 1px; }
+  #ablations .loss { width:42px; margin-left:4px; }
+  #ablations .key { font-size:13px; }
 }
-@media(max-width:560px){
-#ablations{margin-inline:-8px}
-#ablations table{font-size:clamp(10px,3vw,14px)}
-#ablations th:first-child{padding-left:2px;width:22%}
-#ablations th{font-size:clamp(9px,2.65vw,13px);line-height:1.25}
-#ablations .mini{display:inline}
-#ablations .wide{display:none}
-#ablations .key{font-size:12px}
-#ablations .benchmark-finding{font-size:16px}
+@media(max-width:865px){
+  #ablations .mini { display:inline; }
+  #ablations .wide { display:none; }
+  #ablations .loss { width:30px; }
+  #ablations header { flex-wrap:wrap; }
+  #ablations header>div:first-child { flex:1 1 490px; }
+  #ablations .key { padding-bottom:0; }
+}
+#ablations .ab-scroll { overflow-x:auto; scrollbar-width:thin; }
+@media(max-width:675px){
+  #ablations .benchmark-finding { font-size:16px; }
+  #ablations .key { font-size:12px; }
+  #ablations table { border-collapse:separate; border-spacing:0; font-size:13px; }
+  #ablations table :is(th,td) { padding:6px 9px; }
+  #ablations .key::after { content:"↔"; color:var(--accent); }
+  #ablations th:first-child {
+    position:sticky; left:0; background:#fff; font-size:12px; padding:5px 7px;
+    border-right:1px solid #dce4e1;
+  }
+  #ablations thead th:first-child { background:#f4f6f3; }
+  #ablations .full th:first-child { background:#edf6f2; }
+  #ablations thead th { font-size:12px; }
+  #ablations .loss { width:42px; }
+  #ablations .loss-val { min-width:0; }
 }
 
 /* Table headings */
@@ -729,7 +744,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
   <section id="ablations" aria-labelledby="ablations-heading">
     <header><div><p class="eyebrow">05 · Ablations</p><h2 id="ablations-heading">What Makes GraRe Effective?</h2><p class="benchmark-finding">Every component contributes to GraRe’s performance, with <strong>all six ablations</strong> reducing <strong>mean AP</strong>.</p></div><div class="key"><span>Average AP</span>RealSense / Kinect</div></header>
-    <table aria-labelledby="ablations-heading"><thead>
+    <div class="ab-scroll" role="region" aria-label="Ablation results" tabindex="0"><table aria-labelledby="ablations-heading"><thead>
       <tr><th scope="col">Variant</th><th scope="col">GN</th><th scope="col">SBG</th><th scope="col">EG</th><th scope="col">HGGD</th><th scope="col">RNGNet</th><th scope="col"><span class="wide">Mean AP drop</span><span class="mini">Drop</span></th></tr></thead><tbody>
       <tr class="base"><th scope="row"><span class="wide">Detector</span><span class="mini">Detector</span></th><td>35.86<i>/</i><b>30.60</b></td><td>47.66<i>/</i><b>—</b></td><td>52.03<i>/</i><b>45.26</b></td><td>46.49<i>/</i><b>42.13</b></td><td>58.10<i>/</i><b>53.05</b></td><td>—</td></tr>
       <tr class="full"><th scope="row"><span class="wide">Full GraRe</span><span class="mini">Full GraRe</span></th><td>49.42<i>/</i><b>38.80</b></td><td>52.75<i>/</i><b>—</b></td><td>56.14<i>/</i><b>49.75</b></td><td>49.53<i>/</i><b>44.94</b></td><td>59.98<i>/</i><b>54.26</b></td><td>—</td></tr>
@@ -738,7 +753,7 @@ body:has(dialog[open]) { overflow: hidden; }
       <tr><th scope="row"><span class="wide">w/o Object Context</span><span class="mini">w/o Object</span></th><td>48.71<i>/</i><b>38.04</b></td><td>52.59<i>/</i><b>—</b></td><td>55.98<i>/</i><b>49.73</b></td><td>49.92<i>/</i><b>45.05</b></td><td>59.83<i>/</i><b>54.44</b></td><td><span class="loss-val">0.14</span><span aria-hidden="true" class="loss"><span style="width:7.11%"></span></span></td></tr>
       <tr><th scope="row"><span class="wide">w/o Shell-wise FPS</span><span class="mini">w/o Shell FPS</span></th><td>48.27<i>/</i><b>38.12</b></td><td>52.64<i>/</i><b>—</b></td><td>55.96<i>/</i><b>49.71</b></td><td>47.90<i>/</i><b>43.33</b></td><td>58.69<i>/</i><b>53.66</b></td><td><span class="loss-val">0.81</span><span aria-hidden="true" class="loss"><span style="width:40.50%"></span></span></td></tr>
       <tr><th scope="row"><span class="wide">w/ Concat Fusion</span><span class="mini">w/ Concat Fusion</span></th><td>48.72<i>/</i><b>38.12</b></td><td>52.73<i>/</i><b>—</b></td><td>56.04<i>/</i><b>49.92</b></td><td>49.88<i>/</i><b>45.24</b></td><td>59.85<i>/</i><b>54.42</b></td><td><span class="loss-val">0.07</span><span aria-hidden="true" class="loss"><span style="width:3.61%"></span></span></td></tr>
-      <tr><th scope="row"><span class="wide">w/o Auxiliary Losses</span><span class="mini">w/o Aux. Losses</span></th><td>48.92<i>/</i><b>38.50</b></td><td>52.27<i>/</i><b>—</b></td><td>55.70<i>/</i><b>49.40</b></td><td>49.47<i>/</i><b>44.55</b></td><td>59.77<i>/</i><b>54.10</b></td><td><span class="loss-val">0.32</span><span aria-hidden="true" class="loss"><span style="width:16.06%"></span></span></td></tr></tbody></table>
+      <tr><th scope="row"><span class="wide">w/o Auxiliary Losses</span><span class="mini">w/o Aux. Losses</span></th><td>48.92<i>/</i><b>38.50</b></td><td>52.27<i>/</i><b>—</b></td><td>55.70<i>/</i><b>49.40</b></td><td>49.47<i>/</i><b>44.55</b></td><td>59.77<i>/</i><b>54.10</b></td><td><span class="loss-val">0.32</span><span aria-hidden="true" class="loss"><span style="width:16.06%"></span></span></td></tr></tbody></table></div>
   </section>
 
   <section id="analysis" aria-labelledby="analysis-heading">
