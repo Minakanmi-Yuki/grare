@@ -101,30 +101,33 @@
   });
 })();
 
-// Request posters only when a video approaches the viewport.
-const posters = new IntersectionObserver(entries => {
-  for(const {target,isIntersecting} of entries) {
-    if (!isIntersecting) continue;
-    posters.unobserve(target);
-    target.poster=target.dataset.poster;
-  }
-}, {rootMargin:'350px'});
-document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(video));
-
-/* HF Demo Video Viewport Playback */
+// Warm the stream before the player appears, without fetching it on unrelated sections.
 (() => {
-  const showcase = document.querySelector('#demo .video-showcase');
-  const demoVideo = showcase?.querySelector('#showcase-demo-video');
-  if (!showcase || !demoVideo) return;
-  let inView = false;
+  const video = document.querySelector('#showcase-demo-video');
+  if (!video) return;
+  let visible = false;
+  let userPaused = false;
+  const warm = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    warm.disconnect();
+    video.preload = 'auto';
+  }, { rootMargin: navigator.connection?.saveData ? '0px' : '180px 0px 950px' });
+
   function sync() {
-    if (inView && !document.hidden) demoVideo.play().catch(() => {});
-    else demoVideo.pause();
+    if (!visible || document.hidden) video.pause();
+    else if (!userPaused) video.play().catch(() => {});
   }
-  new IntersectionObserver(entries => {
-    inView = entries.some(e => e.isIntersecting);
+  video.addEventListener('pause', () => {
+    if (visible && !document.hidden && !video.ended) userPaused = true;
+  });
+  video.addEventListener('play', () => { userPaused = false; });
+  warm.observe(video);
+  new IntersectionObserver(([entry]) => {
+    // Start once the player is in view, pause only after it fully leaves.
+    if (entry.isIntersecting && entry.intersectionRatio < 0.12) return;
+    visible = entry.isIntersecting;
     sync();
-  }, { threshold: 0.15 }).observe(showcase);
+  }, { threshold: [0, 0.12] }).observe(video);
   document.addEventListener('visibilitychange', sync);
 })();
 
