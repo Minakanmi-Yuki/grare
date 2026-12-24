@@ -225,7 +225,7 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
   });
 })();
 
-/* Scrollspy, Scroll Progress, Reveal & KPI Counters */
+/* Scrollspy, Scroll Progress, Reveal */
 (() => {
   const header = document.querySelector('.site-header');
   const links = [...header.querySelectorAll('nav a')];
@@ -279,34 +279,6 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
     if (panel) reveal(panel);
   });
   reduced.addEventListener('change', () => { if (reduced.matches) panels.forEach(reveal); });
-
-  if (reduced.matches) return;
-  const counters = [];
-  for (const metric of document.querySelectorAll('.stats dd')) {
-    const label = metric.textContent;
-    metric.setAttribute('aria-label', label);
-    const digits = document.createElement('span');
-    digits.setAttribute('aria-hidden', 'true');
-    for (const token of label.split(/(\d+(?:\.\d+)?)/)) {
-      if (!/^\d/.test(token)) { digits.append(token); continue; }
-      const slot = document.createElement('span');
-      const number = document.createElement('span');
-      slot.className = 'count-slot';
-      slot.dataset.end = token;
-      slot.append(number);
-      digits.append(slot);
-      counters.push({ number, target: Number(token), decimals: (token.split('.')[1] || '').length });
-    }
-    metric.replaceChildren(digits);
-  }
-  const start = performance.now();
-  function count(now) {
-    const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 750));
-    const eased = 1 - (1 - t) ** 3;
-    for (const { number, target, decimals } of counters) number.textContent = (target * eased).toFixed(decimals);
-    if (t < 1) requestAnimationFrame(count);
-  }
-  count(start);
 })();
 
 // Share a direct link to the interactive comparison while keeping the tabs visible.

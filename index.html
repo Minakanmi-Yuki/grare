@@ -90,7 +90,8 @@ h3 { font-size: 1.04rem; font-weight: 630; letter-spacing: -0.015em; }
 .eyebrow { font: 600 .72rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 
 /* Hero */
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 48px 42px; }
+.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 48px 28px; }
+#overview { padding-top: 28px; }
 .hero-text { width: 100%; }
 h1 {
   margin-inline: auto; font-family: var(--serif);
@@ -135,32 +136,13 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .action-video:hover { border-color: #DC262680; box-shadow: 0 6px 16px rgb(204 41 41 / 12%); }
 
 /* Hero KPI Stats */
-.stats { width: 100%; margin-top: 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.stats > div {
-  display: flex; flex-direction: column-reverse; justify-content: center; align-items: center;
-  text-align: center; gap: 5px; padding: 18px 12px;
-  background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
-}
-.stats dt { font-size: .76rem; color: var(--muted); font-weight: 535; }
-.stats dd { font: 700 clamp(1.16rem, 1.6vw, 1.48rem)/1.2 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.022em; white-space: nowrap; }
-.stats > div:first-child { border-color: rgb(15 109 98 / 28%); background: linear-gradient(180deg, #F2FAF8, #FFFFFF); }
-.stats > div:first-child dd { color: var(--accent); }
-.count-slot { display: inline-grid; vertical-align: baseline; text-align: right; }
-.count-slot::before, .count-slot > span { grid-area: 1 / 1; }
-.count-slot::before { content: attr(data-end); visibility: hidden; }
-
 /* Reveal & Entrance Animations */
 @media (prefers-reduced-motion: no-preference) {
-  .hero :is(h1, .authors, .affiliations, .venue-line, .actions), .stats > div {
+  .hero :is(h1, .authors, .affiliations, .venue-line, .actions) {
     animation: hero-enter 520ms cubic-bezier(.22, 1, .36, 1) var(--enter, 0ms) backwards;
   }
   .authors, .affiliations, .venue-line { --enter: 60ms; }
   .actions { --enter: 120ms; }
-  .stats > div:nth-child(1) { --enter: 180ms; }
-  .stats > div:nth-child(2) { --enter: 240ms; }
-  .stats > div:nth-child(3) { --enter: 300ms; }
-  .stats > div:nth-child(4) { --enter: 360ms; }
-  .stats > div:nth-child(5) { --enter: 420ms; }
   @keyframes hero-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity .52s ease, transform .52s cubic-bezier(.22, 1, .36, 1); }
   .reveal.is-revealed { opacity: 1; transform: none; }
@@ -538,8 +520,6 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 36px); }
   main > section { padding-block: 36px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .stats > div:first-child { grid-column: 1 / -1; }
   .compare-grid, .robot-video-grid, .keyframe-grid { grid-template-columns: minmax(0, 1fr); }
   .analysis-bar { padding: 12px 14px; }
   .analysis-hint { display: none; }
@@ -556,8 +536,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .wordmark { font-size: 1rem; }
 }
 @media (max-width: 380px) {
-  .stats { grid-template-columns: minmax(0, 1fr); }
-  .stats > div:first-child { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
@@ -602,7 +580,7 @@ body:has(dialog[open]) { overflow: hidden; }
 </style>
   <script defer src="experiment-data.js"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=fast1"></script>
+  <script defer src="app.js?v=compact1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -673,14 +651,6 @@ body:has(dialog[open]) { overflow: hidden; }
         </a>
       </div>
     </div>
-
-    <dl class="stats">
-      <div><dt>Max Average AP Gain</dt><dd>+13.56</dd></div>
-      <div><dt>Detector–Camera Configs</dt><dd>9 / 9</dd></div>
-      <div><dt>Peak Real-Robot Success</dt><dd>91.0%</dd></div>
-      <div><dt>Promoted Top-3 Success</dt><dd>35 / 37</dd></div>
-      <div><dt>Scenes Fully Cleared</dt><dd>29 / 30</dd></div>
-    </dl>
   </section>
 
   <section id="overview" aria-labelledby="overview-heading">
