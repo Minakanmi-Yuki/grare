@@ -130,17 +130,6 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
   document.addEventListener('visibilitychange', sync);
 })();
 
-/* Benchmark Camera Filter */
-(() => {
-  const buttons = [...document.querySelectorAll('[data-camera]')];
-  const panels = [...document.querySelectorAll('[data-camera-panel]')];
-  buttons.forEach(btn => btn.addEventListener('click', () => {
-    const cam = btn.dataset.camera;
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    panels.forEach(p => { p.hidden = cam !== 'both' && p.dataset.cameraPanel !== cam; });
-  }));
-})();
-
 /* Interactive Analysis Tabs */
 (() => {
   const tabs = [...document.querySelectorAll('[data-analysis-tab]')];
@@ -258,7 +247,7 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const panels = document.querySelectorAll(
-    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .results-card, .ab-card, .analysis-card, .robot-video-grid, .robot-results-grid, .keyframe-grid, #citation pre'
+    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .ab-card, .analysis-card, .robot-video-grid, .robot-results-grid, .keyframe-grid, #citation pre'
   );
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {

@@ -238,42 +238,66 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .method-intro strong { color: var(--accent-deep); font-weight: 600; }
 
 /* Shared Card Shell */
-.results-card, .ab-card, .analysis-card, .robot-table-card, .callout-card, .latency-card {
+.ab-card, .analysis-card, .robot-table-card, .callout-card, .latency-card {
   min-width: 0;
   background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
 }
 
-/* Benchmark Results (Unified Fixed-Column Alignment) */
-.results-card, .ab-card { padding: 24px 28px; }
-.results-bar, .ab-head {
+/* Compact benchmark */
+#results { padding-block: 24px; }
+#results header { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px }
+#results .key { font-size:15px; color:#596763; display:flex; align-items:center; gap:9px; padding-bottom:3px }
+#results .key b { color:var(--accent-deep) }
+#results .key span { color:#30423f; border-right:1px solid #ced6d2; padding-right:14px; margin-right:5px }
+#results table { background:white; border-collapse:collapse; width:100%; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.4 }
+#results td, #results th { padding:7px 6px; text-align:center; border-bottom:1px solid #e6ebe8; white-space:nowrap }
+#results thead th { font-size:14px; color:#455650; font-weight:600; border-top:1.5px solid #293c35; border-bottom:1px solid #98aba3; background:#f4f6f3 }
+#results tbody th { font-weight:600 }
+#results th:first-child, #results .det { text-align:left; padding-left:17px }
+#results .cam { vertical-align:top; color:#193e36; font-size:15px }
+#results tbody+tbody tr:first-child>* { border-top:1.5px solid #92a69d }
+#results table { border-bottom:1.5px solid #293c35 }
+#results tbody:last-child tr:last-child>*, #results tbody:last-child .cam { border-bottom:none }
+#results td { color:#63706c }
+#results td b { font-weight:650; color:#0b534b }
+#results td i { font-style:normal; color:#afb9b5; margin:0 7px }
+#results .gain { color:#0c7060; font-weight:620 }
+#results .avg { background:#f2f8f5 }
+#results .mobile { display:none }
+#results .key b:before, #results .key em:before { content:""; display:inline-block; width:16px; height:5px; vertical-align:middle; border-radius:1px; margin-right:6px; background:#10786a }
+#results .key em { font-style:normal }
+#results .key em:before { background:#a9bab6 }
+#results .bars { display:inline-grid; gap:3px; width:clamp(112px,13vw,162px); vertical-align:middle; margin-left:16px }
+#results .bars span { height:5px; border-radius:1px; background:#a9bab6 }
+#results .bars span+span { background:#10786a }
+#results .avg { white-space:nowrap }
+@media(max-width:940px){
+#results .bars { display:grid; gap:2px; width:88%; margin:2px auto 0 }
+#results .bars span { height:3px }
+#results .avg { padding:1px 0 }
+#results td { line-height:1.24 }
+#results .key { gap:6px }
+#results header { align-items:start; flex-direction:column; margin-bottom:10px }
+#results .key { font-size:13px }
+#results .cam, #results .camhead { display:none }
+#results .mobile { display:table-row }
+#results .mobile th { background:#faf9f6; color:#174a42; padding:6px 4px 4px; font-size:14px }
+#results td i { display:none }
+#results td b { display:block }
+#results table { font-size:clamp(11px,3.35vw,15px) }
+#results thead th { font-size:clamp(10px,3vw,14px) }
+#results th, #results td, #results th:first-child, #results .det { padding:4px 1px }
+#results .det { font-size:clamp(10px,3.15vw,14px) }
+}
+
+/* Table headings */
+.ab-card { padding: 24px 28px; }
+.ab-head {
   display: flex; align-items: flex-start; justify-content: space-between;
   flex-wrap: wrap; gap: 12px 20px; margin-bottom: 20px;
 }
 .results-sub { margin-top: 4px; font-size: .84rem; color: var(--muted); }
 .results-sub strong { color: var(--accent-deep); font-weight: 650; }
-.results-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
-.camera-switch {
-  display: flex; align-items: center; gap: 3px; padding: 3px;
-  background: #F4F5F4; border: 1px solid var(--border); border-radius: 20px;
-}
-.camera-switch button {
-  border: 0; border-radius: 18px; padding: 5.5px 12px; background: transparent;
-  color: var(--muted); font-size: .78rem; font-weight: 560; line-height: 1.3;
-  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
-}
-.camera-switch button:hover { color: var(--ink); }
-.camera-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgb(20 27 25 / 11%); }
-.chart-legend { display: flex; align-items: center; gap: 14px; font-size: .79rem; font-weight: 560; color: var(--ink); }
-.legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.legend-item::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--series); flex: none; }
-
-.bench-block + .bench-block { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
-.bench-cam-title {
-  display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px;
-  font-size: .96rem; font-weight: 650; color: var(--accent-deep);
-}
-.bench-cam-title span { font: 500 .75rem/1.3 var(--mono); color: var(--muted); }
-
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .data-table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .data-table th, .data-table td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
@@ -284,17 +308,6 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .data-table tbody td { font-family: var(--mono); font-size: .77rem; color: var(--muted); }
 .data-table tbody tr:last-child th, .data-table tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
 
-/* Unified Benchmark Table Fixed Columns */
-.bench-table { table-layout: fixed; min-width: 820px; }
-.bench-table .col-det { width: 82px; }
-.bench-table .col-split { width: 132px; }
-.bench-table .col-bars { width: auto; }
-.bench-table .col-delta { width: 78px; }
-.bench-table .col-bars-head { text-align: left; padding-left: 18px; }
-.bench-table .bar-cell { padding-left: 18px; padding-right: 12px; }
-.bench-table .delta-cell { text-align: right; }
-.bench-table tbody tr:hover { background: #FAF9F6; }
-
 /* Laser-Aligned Number Pairs (Detector / GraRe, RS / KN) */
 .pair {
   display: inline-grid; grid-template-columns: 5.1ch 1.4ch 5.1ch;
@@ -304,22 +317,6 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .pair .v-sep { justify-self: center; color: #AEB9B4; }
 .pair .v-ours { color: var(--accent-deep); font-weight: 700; }
 .pair .v-dash { justify-self: center; color: #AEB9B4; }
-
-.bar-tracks { display: grid; gap: 5px; width: 100%; min-width: 0; }
-.bar-line i { display: block; width: 100%; height: 6px; border-radius: 3px; background: #EAECE9; overflow: hidden; }
-.bar-line i::after {
-  content: ''; display: block; width: var(--score); height: 100%;
-  background: var(--series); border-radius: inherit; transform-origin: left;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bar-line i::after { transform: scaleX(0); transition: transform .56s cubic-bezier(.22, 1, .36, 1) calc(var(--row, 0) * 40ms); }
-  .results-card.is-revealed .bar-line i::after { transform: scaleX(1); }
-}
-.delta-pill {
-  display: inline-block; min-width: 62px; text-align: center; padding: 2.5px 7px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent);
-  font: 660 .72rem/1.35 var(--mono); font-variant-numeric: tabular-nums;
-}
 
 /* Ablation Table */
 .ab-table { table-layout: fixed; min-width: 760px; }
@@ -487,7 +484,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 860px) {
   .hero-br { display: none; }
-  .abstract-card, .compare-card, .results-card, .ab-card, .robot-table-card, .callout-card, .latency-card { padding: 18px; }
+  .abstract-card, .compare-card, .ab-card, .robot-table-card, .callout-card, .latency-card { padding: 18px; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 36px); }
