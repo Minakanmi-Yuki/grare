@@ -240,28 +240,12 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   .figure-open:hover .enlarge-icon { color: var(--accent); border-color: var(--accent); transform: scale(1.08); }
 }
 
-/* Method Cards & Formula */
-.method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.method-card {
-  min-width: 0; padding: 18px 20px; background: #fff; border: 1px solid var(--border);
-  border-radius: 12px; box-shadow: var(--shadow);
+/* Method */
+.method-intro {
+  margin-bottom: 20px; font: 400 1.03rem/1.65 var(--serif);
+  color: #242E2B; text-align: justify; hyphens: auto; text-wrap: pretty;
 }
-.method-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
-.method-idx {
-  height: 24px; padding-inline: 7px; border-radius: 6px; display: grid; place-items: center; flex: none;
-  background: var(--accent-soft); color: var(--accent); font: 700 .73rem/1 var(--mono);
-}
-.method-card h3 { font-size: .95rem; }
-.method-card p { font-size: .85rem; line-height: 1.56; color: var(--muted); }
-.formula-card {
-  margin-top: 18px; padding: 16px 24px;
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px 26px;
-  background: linear-gradient(180deg, #F2FAF8, #FFFFFF);
-  border: 1px solid rgb(15 109 98 / 22%); border-radius: 12px; box-shadow: var(--shadow);
-}
-.formula-tag { font: 650 .71rem/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.formula-eq { font: 500 clamp(1.08rem, 3.8vw, 1.32rem)/1.3 var(--serif); color: var(--ink); white-space: nowrap; }
-.formula-desc { font-size: .83rem; color: var(--muted); text-align: right; text-wrap: pretty; }
+.method-intro strong { color: var(--accent-deep); font-weight: 600; }
 
 /* Shared Card Shell */
 .results-card, .ab-card, .analysis-card, .robot-table-card, .callout-card, .latency-card {
@@ -507,9 +491,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Responsive */
 @media (max-width: 960px) {
-  .robot-results-grid, .method-grid { grid-template-columns: minmax(0, 1fr); }
-  .formula-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .formula-desc { text-align: left; }
+  .robot-results-grid { grid-template-columns: minmax(0, 1fr); }
   .analysis-takeaway { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 20px; }
   .analysis-stage .figure-open { min-height: 260px; padding: 16px; }
 }
@@ -580,7 +562,7 @@ body:has(dialog[open]) { overflow: hidden; }
 </style>
   <script defer src="experiment-data.js"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=compact1"></script>
+  <script defer src="app.js?v=method1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -702,44 +684,14 @@ body:has(dialog[open]) { overflow: hidden; }
   </section>
 
   <section id="method" aria-labelledby="method-heading">
-    <div class="section-head"><p class="eyebrow">03 · Architecture</p><h2 id="method-heading">Method</h2></div>
+    <div class="section-head"><p class="eyebrow">03 · Method</p><h2 id="method-heading">How GraRe Works</h2></div>
+    <p class="method-intro">GraRe re-ranks the grasp poses proposed by a frozen 6-DoF detector. It estimates grasp quality from <strong>candidate attributes</strong>, <strong>local contact geometry</strong>, and <strong>object context</strong>, then combines this estimate with detector confidence to reorder the poses without changing them.</p>
     <figure class="paper-figure">
       <button class="figure-open" type="button" aria-haspopup="dialog" aria-label="Enlarge GraRe architecture">
         <img src="assets/architecture.webp" width="3200" height="1405" alt="GraRe architecture: frozen 6-DoF detector, candidate attributes, shell-stratified local geometry, object context, FiLM conditioning, Transformer fusion, and score fusion" loading="lazy">
         <span class="enlarge-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg></span>
       </button>
-      <figcaption>Candidate attributes condition shell-stratified local geometry and object context via FiLM; a pre-LN Transformer fuses all three streams to predict grasp quality, which is combined with detector confidence for final re-ranking.</figcaption>
     </figure>
-
-    <div class="method-grid">
-      <article class="method-card">
-        <div class="method-card-head">
-          <span class="method-idx">01</span>
-          <h3>Candidate Attributes</h3>
-        </div>
-        <p>Encodes 6-DoF pose, gripper opening width, and detector confidence to condition both geometric streams via FiLM.</p>
-      </article>
-      <article class="method-card">
-        <div class="method-card-head">
-          <span class="method-idx">02</span>
-          <h3>Shell-Stratified Local Geometry</h3>
-        </div>
-        <p>Partitions points around the gripper into concentric distance shells with per-shell farthest point sampling to capture finger contact geometry.</p>
-      </article>
-      <article class="method-card">
-        <div class="method-card-head">
-          <span class="method-idx">03</span>
-          <h3>Object Context</h3>
-        </div>
-        <p>Segments the target object with MobileSAM prompted at the grasp center and encodes its visible shape using a frozen Point-MAE.</p>
-      </article>
-    </div>
-
-    <div class="formula-card">
-      <span class="formula-tag">Final Ranking Score</span>
-      <p class="formula-eq"><em>s</em> = (1 &minus; &lambda;) &middot; z(<em>b</em>) + &lambda; &middot; z(<em>&gcirc;</em>)</p>
-      <p class="formula-desc">Standardize detector confidence <em>b</em> and predicted quality <em>&gcirc;</em> within each candidate set, fuse by &lambda;, then sort.</p>
-    </div>
   </section>
 
   <section id="results" aria-labelledby="results-heading">

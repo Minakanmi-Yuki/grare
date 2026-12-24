@@ -230,28 +230,12 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
   .figure-open:hover .enlarge-icon { color: var(--accent); border-color: var(--accent); transform: scale(1.08); }
 }
 
-/* Method Cards & Formula */
-.method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.method-card {
-  min-width: 0; padding: 18px 20px; background: #fff; border: 1px solid var(--border);
-  border-radius: 12px; box-shadow: var(--shadow);
+/* Method */
+.method-intro {
+  margin-bottom: 20px; font: 400 1.03rem/1.65 var(--serif);
+  color: #242E2B; text-align: justify; hyphens: auto; text-wrap: pretty;
 }
-.method-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
-.method-idx {
-  height: 24px; padding-inline: 7px; border-radius: 6px; display: grid; place-items: center; flex: none;
-  background: var(--accent-soft); color: var(--accent); font: 700 .73rem/1 var(--mono);
-}
-.method-card h3 { font-size: .95rem; }
-.method-card p { font-size: .85rem; line-height: 1.56; color: var(--muted); }
-.formula-card {
-  margin-top: 18px; padding: 16px 24px;
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px 26px;
-  background: linear-gradient(180deg, #F2FAF8, #FFFFFF);
-  border: 1px solid rgb(15 109 98 / 22%); border-radius: 12px; box-shadow: var(--shadow);
-}
-.formula-tag { font: 650 .71rem/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.formula-eq { font: 500 clamp(1.08rem, 3.8vw, 1.32rem)/1.3 var(--serif); color: var(--ink); white-space: nowrap; }
-.formula-desc { font-size: .83rem; color: var(--muted); text-align: right; text-wrap: pretty; }
+.method-intro strong { color: var(--accent-deep); font-weight: 600; }
 
 /* Shared Card Shell */
 .results-card, .ab-card, .analysis-card, .robot-table-card, .callout-card, .latency-card {
@@ -497,9 +481,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Responsive */
 @media (max-width: 960px) {
-  .robot-results-grid, .method-grid { grid-template-columns: minmax(0, 1fr); }
-  .formula-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .formula-desc { text-align: left; }
+  .robot-results-grid { grid-template-columns: minmax(0, 1fr); }
   .analysis-takeaway { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 20px; }
   .analysis-stage .figure-open { min-height: 260px; padding: 16px; }
 }
