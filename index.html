@@ -7,11 +7,12 @@
   <meta name="description" content="GraRe improves the ordering of unchanged grasp candidates from frozen 6-DoF grasp detectors using candidate attributes, shell-stratified local geometry, and object context.">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6D62'/%3E%3Cpath d='M9 9v14h5M23 9v14h-5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23E59A4B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=poses1">
+  <link rel="stylesheet" href="styles.css?v=fast1">
+  <script defer fetchpriority="high" src="assets/overview-lite.js"></script>
+  <script defer fetchpriority="high" src="cases.js?v=fast1"></script>
   <script defer src="experiment-data.js"></script>
-  <script defer src="cases.js?v=poses1"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=poses1"></script>
+  <script defer src="app.js?v=fast1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -133,7 +134,7 @@
     </div>
     <div class="video-showcase">
       <div class="showcase-frame">
-        <video id="showcase-demo-video" autoplay="" muted="" loop="" playsinline="" controls="" preload="metadata" poster="assets/demo-poster.jpg" width="1920" height="1080">
+        <video id="showcase-demo-video" muted="" loop="" playsinline="" controls="" preload="none" data-poster="assets/demo-poster.jpg" width="1920" height="1080">
           <source src="https://huggingface.co/jibaoyuan/GraRe-Models/resolve/main/media/GraRe-Demo.mp4" type="video/mp4">
         </video>
       </div>
@@ -604,20 +605,20 @@
 
     <div class="robot-video-grid">
       <button type="button" class="clip-card" aria-haspopup="dialog" data-file="assets/real_robot_case_1.mp4" data-group="Real Robot · Cluttered Clearing" data-title="UR3 arm executing re-ranked top grasp candidate in tabletop clutter">
-        <span class="clip-screen" style="background-image:url(assets/real_robot_case_1_poster.jpg)">
-          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" poster="assets/real_robot_case_1_poster.jpg" preload="none"></video>
+        <span class="clip-screen">
+          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" data-poster="assets/real_robot_case_1_poster.jpg" preload="none"></video>
           <span class="clip-pill">Trial 01</span>
         </span>
       </button>
       <button type="button" class="clip-card" aria-haspopup="dialog" data-file="assets/real_robot_case_2.mp4" data-group="Real Robot · Cluttered Clearing" data-title="Sequential object grasping in dense multi-object scene">
-        <span class="clip-screen" style="background-image:url(assets/real_robot_case_2_poster.jpg)">
-          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" poster="assets/real_robot_case_2_poster.jpg" preload="none"></video>
+        <span class="clip-screen">
+          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" data-poster="assets/real_robot_case_2_poster.jpg" preload="none"></video>
           <span class="clip-pill">Trial 02</span>
         </span>
       </button>
       <button type="button" class="clip-card" aria-haspopup="dialog" data-file="assets/real_robot_case_3.mp4" data-group="Real Robot · Cluttered Clearing" data-title="Robust object removal across varied geometries">
-        <span class="clip-screen" style="background-image:url(assets/real_robot_case_3_poster.jpg)">
-          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" poster="assets/real_robot_case_3_poster.jpg" preload="none"></video>
+        <span class="clip-screen">
+          <video aria-hidden="true" width="480" height="270" loop="" muted="" playsinline="" data-poster="assets/real_robot_case_3_poster.jpg" preload="none"></video>
           <span class="clip-pill">Trial 03</span>
         </span>
       </button>

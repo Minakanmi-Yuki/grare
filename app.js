@@ -101,6 +101,17 @@
   });
 })();
 
+// Request posters only when a video approaches the viewport.
+const posters = new IntersectionObserver(entries => {
+  for(const {target,isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    posters.unobserve(target);
+    target.poster=target.dataset.poster;
+    if (target.closest('.clip-screen')) target.parentElement.style.backgroundImage='url('+target.poster+')';
+  }
+}, {rootMargin:'350px'});
+document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(video));
+
 /* HF Demo Video Viewport Playback */
 (() => {
   const showcase = document.querySelector('#demo .video-showcase');

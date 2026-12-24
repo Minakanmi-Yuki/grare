@@ -168,7 +168,7 @@ const CaseView = (() => {
     paint(scene,yaw,pitch) {
       if(!this.resize())return false;
       const {w,h,pixels,depth}=this;
-      const {n,points,colors}=unpack(scene);
+      const {n,points,colors}=scene.cloud || unpack(scene);
       this.view=basis(yaw,pitch);
       const [X,Y,Z]=this.view;
       this.cx=w*.5;this.cy=h*.5;
@@ -324,21 +324,53 @@ function renderOverview(scene) {
     document.querySelector('.overview-status').hidden=true;
   },{arc:16,tilt:7,period:14000,fps:24});
 }
-function requestOverview() {
-  const script=document.createElement('script');
-  script.src='assets/overview.js';
-  script.onerror=()=>{
+// Decode a compact RGB-D observation once. Both views use the same samples.
+async function requestOverview() {
+  const status=document.querySelector('.overview-status');
+  try {
+    if (typeof overviewData === 'undefined') throw new Error('Missing overview');
+    const [poses,color,depth]=overviewData;
+    const pixels=async src=>{
+      const img=new Image();
+      img.src=src;
+      await img.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=640;
+      canvas.height=360;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      return ctx.getImageData(0,0,640,360).data;
+    };
+    const [rgb,z]=await Promise.all([pixels(color),pixels(depth)]);
+    const packed=new Uint32Array(rgb.buffer);
+    const points=new Float32Array(640*360*3);
+    const colors=new Uint32Array(640*360);
+    let n=0;
+    for(let i=0;i<packed.length;i++){
+      if(!z[4*i]) continue;
+      const d=290+2*z[4*i];
+      const x=(2*(i%640)+1-651.315)*d/927.17;
+      const y=(2*Math.floor(i/640)+1-349.621)*d/927.367-25;
+      if(Math.abs(x)>315 || Math.abs(y)>214 || Math.abs(d-530)>235)continue;
+      points[n*3]=x;
+      points[n*3+1]=d-530;
+      points[n*3+2]=-y;
+      colors[n++]=packed[i];
+    }
+    renderOverview({poses,cloud:{n,points,colors}});
+  } catch(error) {
     const retry=document.createElement('button');
     retry.textContent='Reload 3D views';
-    retry.onclick=()=>{retry.disabled=true;requestOverview()};
-    document.querySelector('.overview-status').replaceChildren(retry);
-  };
-  document.head.appendChild(script);
-}
-const nearOverview=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting)){
-    nearOverview.disconnect();
-    requestOverview();
+    retry.onclick=()=>{
+      if(typeof overviewData !== 'undefined')return requestOverview();
+      const script=document.createElement('script');
+      script.src='assets/overview-lite.js';
+      script.onload=requestOverview;
+      script.onerror=()=>{retry.disabled=false};
+      retry.disabled=true;
+      document.head.appendChild(script);
+    };
+    status.replaceChildren(retry);
   }
-},{rootMargin:'500px'});
-nearOverview.observe(document.querySelector('.compare-grid'));
+}
+requestOverview();
