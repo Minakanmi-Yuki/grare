@@ -20,6 +20,8 @@
   <img src="assets/demo/real_robot_case_3.gif" alt="Real-robot case 3" width="31%" />
 </p>
 
+<p align="center"><a href="https://youtu.be/aIWcI7FvMZw">Watch the GraRe video on YouTube</a></p>
+
 ## Abstract
 
 Existing 6-DoF grasp detectors typically rank grasp candidates by detector
