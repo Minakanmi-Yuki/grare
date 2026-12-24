@@ -107,7 +107,6 @@ const posters = new IntersectionObserver(entries => {
     if (!isIntersecting) continue;
     posters.unobserve(target);
     target.poster=target.dataset.poster;
-    if (target.closest('.clip-screen')) target.parentElement.style.backgroundImage='url('+target.poster+')';
   }
 }, {rootMargin:'350px'});
 document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(video));
@@ -119,8 +118,7 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
   if (!showcase || !demoVideo) return;
   let inView = false;
   function sync() {
-    const modalOpen = document.querySelector('#video-viewer')?.open;
-    if (inView && !document.hidden && !modalOpen) demoVideo.play().catch(() => {});
+    if (inView && !document.hidden) demoVideo.play().catch(() => {});
     else demoVideo.pause();
   }
   new IntersectionObserver(entries => {
@@ -128,73 +126,6 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
     sync();
   }, { threshold: 0.15 }).observe(showcase);
   document.addEventListener('visibilitychange', sync);
-})();
-
-/* Real-Robot Clip Lazy Autoplay & Modal Viewer */
-(() => {
-  const cards = [...document.querySelectorAll('.clip-card')];
-  const visible = new Set();
-  const viewer = document.querySelector('#video-viewer');
-  const player = viewer.querySelector('video');
-  const speed = viewer.querySelector('select');
-  let activeCard;
-
-  function playCard(card) {
-    const clip = card.querySelector('video');
-    if (viewer.open || document.hidden || !visible.has(card)) {
-      clip.pause();
-      return;
-    }
-    if (!clip.hasAttribute('src')) clip.src = card.dataset.file;
-    clip.play().catch(() => {});
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
-      playCard(entry.target);
-    }
-  });
-
-  for (const card of cards) {
-    const clip = card.querySelector('video');
-    clip.addEventListener('playing', () => {
-      const reveal = () => { if (!clip.paused) clip.classList.add('playing'); };
-      if (clip.requestVideoFrameCallback) clip.requestVideoFrameCallback(reveal);
-      else reveal();
-    });
-    clip.addEventListener('pause', () => clip.classList.remove('playing'));
-    observer.observe(card);
-    card.addEventListener('click', () => {
-      activeCard = card;
-      viewer.querySelector('#video-group').textContent = card.dataset.group;
-      viewer.querySelector('#video-title').textContent = card.dataset.title;
-      player.poster = clip.poster;
-      player.src = card.dataset.file;
-      player.currentTime = clip.currentTime;
-      player.playbackRate = Number(speed.value);
-      viewer.showModal();
-      visible.forEach(playCard);
-      viewer.querySelector('#video-close').focus();
-      player.play().catch(() => {});
-    });
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    visible.forEach(playCard);
-    if (document.hidden) player.pause();
-  });
-  speed.addEventListener('change', () => { player.playbackRate = Number(speed.value); });
-  viewer.querySelector('#video-close').addEventListener('click', () => viewer.close());
-  viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
-  viewer.addEventListener('close', () => {
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
-    activeCard?.focus({ preventScroll: true });
-    visible.forEach(playCard);
-  });
 })();
 
 /* Scrollspy, Scroll Progress, Reveal */
@@ -230,7 +161,7 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const panels = document.querySelectorAll(
-    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .analysis-view, .robot-video-grid, .robot-results-grid, .keyframe-grid, #citation pre'
+    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .analysis-view, .keyframe-grid, #citation pre'
   );
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
