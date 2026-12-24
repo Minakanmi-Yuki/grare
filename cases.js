@@ -249,25 +249,15 @@ const pairs = [...document.querySelectorAll('.case-pair')];
 function registerCase(index,scene) {
   const pair=pairs[index];
   const canvases=[...pair.querySelectorAll('canvas')];
-  const [button,minus,plus,reset]=pair.querySelectorAll('button');
   const views=canvases.map(canvas=>({
     canvas, ctx:canvas.getContext('2d'),
     color:getComputedStyle(canvas).getPropertyValue('--jaw').trim().split(' ').map(Number)
   }));
   const surface=new CaseView.Surface(canvases[0],1.45);
   scene.zoom=1;
-  const control=CaseView.orbit(canvases,[0,0],(yaw,pitch)=>{
+  CaseView.orbit(canvases,[0,0],(yaw,pitch)=>{
     surface.compare(scene,views,yaw,pitch);
-  },{button,arc:14,tilt:4,period:15000,fps:20});
-  function zoom(value) {
-    scene.zoom=CaseView.clamp(value,.7,2.5);
-    minus.disabled=scene.zoom<=.7;
-    plus.disabled=scene.zoom>=2.5;
-    control.refresh();
-  }
-  minus.onclick=()=>zoom(scene.zoom/1.25);
-  plus.onclick=()=>zoom(scene.zoom*1.25);
-  reset.onclick=()=>{zoom(1);control.reset()};
+  },{arc:14,tilt:4,period:15000,fps:20});
   pair.querySelector('.case-status').hidden=true;
 }
 function loadCase(i) {
@@ -281,7 +271,7 @@ function loadCase(i) {
   };
   document.head.appendChild(tag);
 }
-// Load only when the user opens the qualitative panel.
+// Fetch each point cloud as it approaches the viewport.
 const watchCases=new IntersectionObserver(entries=>{
   for(const entry of entries) if(entry.isIntersecting) {
     watchCases.unobserve(entry.target);
