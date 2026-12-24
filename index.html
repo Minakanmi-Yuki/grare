@@ -254,6 +254,9 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 }
 
 /* Compact benchmark */
+.benchmark-finding { margin-top: 8px; font: 400 1.03rem/1.45 var(--serif); text-wrap: pretty; }
+.benchmark-finding strong { font-weight: 600; color: var(--accent-deep); }
+#results .key { flex-shrink: 0; }
 #results { padding-block: 24px; }
 #results header { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px }
 #results .key { font-size:15px; color:#596763; display:flex; align-items:center; gap:9px; padding-bottom:3px }
@@ -692,7 +695,8 @@ body:has(dialog[open]) { overflow: hidden; }
   </section>
 
   <section id="results" aria-labelledby="results-heading">
-    <header><div><p class="eyebrow">04 · Benchmark</p><h2 id="results-heading">GraspNet-1Billion</h2></div><div class="key"><span>AP</span><em>Detector</em> / <b>GraRe</b></div></header>
+    <header><div><p class="eyebrow">04 · Benchmark</p><h2 id="results-heading">GraspNet-1Billion</h2>
+      <p class="benchmark-finding">Re-ranking alone improves AP on <strong>every split</strong> across <strong>all nine detector–camera pairs</strong>.</p></div><div class="key"><span>AP</span><em>Detector</em> / <b>GraRe</b></div></header>
     <table aria-labelledby="results-heading"><thead>
       <tr><th class="camhead" scope="col">Camera</th><th class="det" scope="col">Detector</th><th scope="col">Seen</th><th scope="col">Similar</th><th scope="col">Novel</th><th scope="col">Average</th><th scope="col">Δ AP</th></tr></thead><tbody>
       <tr class="mobile"><th colspan="6" scope="rowgroup">RealSense</th></tr>
