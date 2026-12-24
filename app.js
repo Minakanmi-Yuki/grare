@@ -199,6 +199,8 @@
   const views = [...document.querySelectorAll('[data-analysis-view]')];
   tabs.forEach(btn => btn.addEventListener('click', () => {
     const key = btn.dataset.analysisTab;
+    if (key === 'cases' || location.hash === '#qualitative') history.replaceState(history.state, '', key === 'cases' ? '#qualitative' : '#analysis');
+    document.querySelector('.analysis-hint').hidden = key === 'cases';
     tabs.forEach(b => {
       const on = b === btn;
       b.setAttribute('aria-pressed', String(on));
@@ -358,3 +360,12 @@
   }
   count(start);
 })();
+
+// Share a direct link to the interactive comparison while keeping the tabs visible.
+function openQualitative() {
+  if (location.hash !== '#qualitative') return;
+  document.querySelector('[data-analysis-tab="cases"]').click();
+  document.querySelector('.analysis-bar').scrollIntoView({behavior:'instant'});
+}
+window.addEventListener('hashchange',openQualitative);
+openQualitative();

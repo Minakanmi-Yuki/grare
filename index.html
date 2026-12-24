@@ -7,10 +7,11 @@
   <meta name="description" content="GraRe improves the ordering of unchanged grasp candidates from frozen 6-DoF grasp detectors using candidate attributes, shell-stratified local geometry, and object context.">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6D62'/%3E%3Cpath d='M9 9v14h5M23 9v14h-5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23E59A4B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=plots1">
+  <link rel="stylesheet" href="styles.css?v=plots2">
   <script defer src="experiment-data.js"></script>
+  <script defer src="cases.js"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=plots1"></script>
+  <script defer src="app.js?v=plots2"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -455,7 +456,7 @@
   <section id="analysis" aria-labelledby="analysis-heading">
     <div class="section-head"><p class="eyebrow">06 · Analysis</p><h2 id="analysis-heading">Ranking Analysis</h2></div>
     <div class="analysis-card">
-      <div class="analysis-bar">
+      <div id="qualitative" class="analysis-bar">
         <div class="analysis-tabs" role="tablist" aria-label="Analysis views">
           <button type="button" role="tab" aria-selected="true" aria-pressed="true" data-analysis-tab="ranking">Ranking Quality</button>
           <button type="button" role="tab" aria-selected="false" aria-pressed="false" data-analysis-tab="outcomes">Outcome Transitions</button>
@@ -523,11 +524,65 @@
       </div>
 
       <div class="analysis-view" data-analysis-view="cases" role="tabpanel" hidden="">
-        <div class="analysis-stage">
-          <button class="figure-open" type="button" aria-haspopup="dialog" aria-label="Enlarge Qualitative re-ranking cases">
-            <img src="assets/qualitative-cases.webp" width="2200" height="1411" alt="Qualitative re-ranking examples including collision avoidance, force-closure improvement, and one regression" loading="lazy">
-            <span class="enlarge-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg></span>
-          </button>
+        <div class="case-intro">Drag either point cloud to rotate the pair. Use + and − to zoom.</div>
+        <div class="case-grid">
+          <article class="case-pair">
+            <h3>(a) Collision repair</h3><small>SBG · RealSense · 121 / 112</small>
+            <div class="case-tools">
+              <button class="spin" aria-label="Pause rotation">Ⅱ</button>
+              <button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button>
+              <button aria-label="Reset view" title="Reset view">↺</button>
+            </div>
+            <div class="cloud-pair">
+              <figure class="bad">
+                <canvas tabindex="0" aria-label="Collision repair, Detector. Rotate with arrow keys."></canvas>
+                <figcaption><b>Detector</b><span>Collision</span><span>Rank 1 → 96</span></figcaption>
+              </figure>
+              <figure class="good">
+                <canvas tabindex="0" aria-label="Collision repair, GraRe. Rotate with arrow keys."></canvas>
+                <figcaption><b>GraRe</b><span>μ = 0.2</span><span>Rank 2 → 1</span></figcaption>
+              </figure>
+            </div>
+            <div class="case-status" role="status">Loading point cloud…</div>
+          </article>
+          <article class="case-pair">
+            <h3>(b) Force-closure repair</h3><small>GN · Kinect · 116 / 088</small>
+            <div class="case-tools">
+              <button class="spin" aria-label="Pause rotation">Ⅱ</button>
+              <button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button>
+              <button aria-label="Reset view" title="Reset view">↺</button>
+            </div>
+            <div class="cloud-pair">
+              <figure class="weak">
+                <canvas tabindex="0" aria-label="Force-closure repair, Detector. Rotate with arrow keys."></canvas>
+                <figcaption><b>Detector</b><span>μ = 0.6</span><span>Rank 1 → 29</span></figcaption>
+              </figure>
+              <figure class="good">
+                <canvas tabindex="0" aria-label="Force-closure repair, GraRe. Rotate with arrow keys."></canvas>
+                <figcaption><b>GraRe</b><span>μ = 0.2</span><span>Rank 17 → 1</span></figcaption>
+              </figure>
+            </div>
+            <div class="case-status" role="status">Loading point cloud…</div>
+          </article>
+          <article class="case-pair">
+            <h3>(c) Ranking regression</h3><small>RNGNet · RealSense · 108 / 096</small>
+            <div class="case-tools">
+              <button class="spin" aria-label="Pause rotation">Ⅱ</button>
+              <button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button>
+              <button aria-label="Reset view" title="Reset view">↺</button>
+            </div>
+            <div class="cloud-pair">
+              <figure class="good">
+                <canvas tabindex="0" aria-label="Ranking regression, Detector. Rotate with arrow keys."></canvas>
+                <figcaption><b>Detector</b><span>μ = 0.2</span><span>Rank 1 → 2</span></figcaption>
+              </figure>
+              <figure class="weak">
+                <canvas tabindex="0" aria-label="Ranking regression, GraRe. Rotate with arrow keys."></canvas>
+                <figcaption><b>GraRe</b><span>μ = 0.6</span><span>Rank 2 → 1</span></figcaption>
+              </figure>
+            </div>
+            <div class="case-status" role="status">Loading point cloud…</div>
+          </article>
         </div>
         <div class="analysis-takeaway">
           <div class="analysis-lead">
