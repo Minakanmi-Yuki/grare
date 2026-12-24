@@ -647,9 +647,11 @@ body:has(dialog[open]) { overflow: hidden; }
     </div>
     <div class="video-showcase">
       <div class="showcase-frame">
-        <video id="showcase-demo-video" muted="" loop="" playsinline="" controls="" preload="none" poster="assets/demo-poster.jpg" width="1280" height="720">
-          <source src="assets/grare-demo-v10-720.mp4" type="video/mp4">
-          <source src="https://huggingface.co/jibaoyuan/GraRe-Models/resolve/main/media/GraRe-Demo.mp4" type="video/mp4">
+        <video id="showcase-demo-video" muted="" loop="" playsinline="" controls="" preload="none" poster="assets/grare-cover-v6.jpg" width="1280" height="720">
+          <source src="assets/grare-paper-v6-720.mp4" type="video/mp4">
+          <track kind="subtitles" srclang="en" label="English" src="assets/grare-paper-v6.en.vtt">
+          <track kind="subtitles" srclang="zh-Hans" label="简体中文" src="assets/grare-paper-v6.zh.vtt">
+          <a href="https://youtu.be/aIWcI7FvMZw">Watch GraRe on YouTube</a>
         </video>
       </div>
     </div>

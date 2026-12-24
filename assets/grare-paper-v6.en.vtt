@@ -1,0 +1,476 @@
+WEBVTT
+
+00:00.860 --> 00:07.285
+GraRe: Grasp Candidate Re-Ranking for Frozen
+6-DoF Grasp Detectors.
+
+00:07.615 --> 00:11.035
+A grasp detector can find a good way to pick
+up an object
+
+00:11.035 --> 00:13.379
+and still rank it far down the list.
+
+00:13.479 --> 00:16.577
+GraRe helps the robot make a better first
+choice.
+
+00:17.283 --> 00:18.823
+Take this blue box.
+
+00:18.923 --> 00:20.633
+With the detector’s first choice,
+
+00:20.633 --> 00:24.922
+the finger on the right would hit the rim of
+the can as it enters the gap.
+
+00:25.617 --> 00:28.543
+Change the angle, and both fingers clear the
+can.
+
+00:28.643 --> 00:31.975
+The detector ranked this grasp 126th.
+
+00:32.075 --> 00:34.170
+GraRe moved it to first place.
+
+00:34.883 --> 00:39.879
+Both grasps were among the 144 candidates
+the detector proposed.
+
+00:39.979 --> 00:43.119
+The one that would hit the can got the
+highest confidence score.
+
+00:43.219 --> 00:47.469
+To see how common this kind of mistake is,
+we looked at the full test set.
+
+00:48.353 --> 00:51.473
+On GraspNet-1Billion, we tested five
+detectors
+
+00:51.473 --> 00:55.205
+with two cameras, for a total of nine
+combinations.
+
+00:55.305 --> 00:59.025
+We checked every frame twice, first looking
+at all the candidates,
+
+00:59.025 --> 01:00.877
+then just the top choice.
+
+01:00.977 --> 01:06.336
+On average, about 98% of frames had at least
+one successful grasp.
+
+01:06.436 --> 01:11.027
+A successful grasp came first in only about
+53% of frames.
+
+01:11.920 --> 01:14.292
+We designed GraRe to narrow that gap.
+
+01:14.392 --> 01:18.193
+Let’s use the box to walk through how GraRe
+scores a grasp.
+
+01:18.293 --> 01:21.833
+We’ll start with the gripper, look at the
+surfaces near the fingers,
+
+01:21.833 --> 01:24.015
+then zoom out to the whole object.
+
+01:24.717 --> 01:30.182
+From above, you can see that the two closing
+directions are about 74 degrees apart.
+
+01:30.282 --> 01:33.252
+We describe each grasp by the gripper’s
+position,
+
+01:33.252 --> 01:37.603
+orientation and opening width, along with
+the detector’s confidence.
+
+01:38.487 --> 01:40.901
+The pose tells us where the fingers will go.
+
+01:41.001 --> 01:42.712
+Now look at what they might touch.
+
+01:42.812 --> 01:47.232
+As the gripper turns, the angle between the
+fingers and this edge changes.
+
+01:47.332 --> 01:48.982
+We capture that relationship
+
+01:48.982 --> 01:53.224
+by expressing nearby points in the gripper’s
+own coordinate frame.
+
+01:53.950 --> 01:56.407
+These points are unevenly distributed.
+
+01:56.507 --> 01:59.827
+We divide the points within 40 millimeters
+of the grasp center
+
+01:59.827 --> 02:01.141
+into four shells.
+
+02:01.241 --> 02:03.241
+For the grasp that clears the can,
+
+02:03.241 --> 02:07.687
+the outermost shell has over forty times as
+many points as the innermost one.
+
+02:07.987 --> 02:12.497
+To keep details at different distances, we
+set a sample count for each shell
+
+02:12.497 --> 02:15.117
+and run farthest point sampling separately.
+
+02:15.987 --> 02:17.591
+That gives us a close-up.
+
+02:17.691 --> 02:20.411
+But a patch of flat cardboard looks much the
+same
+
+02:20.411 --> 02:23.241
+at the center of the box and near either
+end.
+
+02:23.341 --> 02:26.247
+So our third cue is the shape of the whole
+object.
+
+02:26.347 --> 02:28.868
+We project the grasp center onto the image.
+
+02:28.968 --> 02:32.268
+MobileSAM uses that point to outline the
+box,
+
+02:32.268 --> 02:36.887
+and Point-MAE encodes the visible 3D shape
+inside the outline.
+
+02:37.583 --> 02:39.891
+Now we can put those three cues together.
+
+02:39.991 --> 02:44.497
+Even on the same box, changing the grasp
+changes which surfaces matter.
+
+02:44.597 --> 02:49.635
+We use FiLM to adjust both the local and the
+object features for each grasp.
+
+02:49.735 --> 02:52.725
+A Transformer combines them with the grasp
+description
+
+02:52.725 --> 02:54.582
+to predict a quality score.
+
+02:55.453 --> 02:59.233
+To train the model, we need to define what a
+higher score means.
+
+02:59.333 --> 03:03.711
+Two grasps can both hold an object, yet one
+may need much more friction.
+
+03:03.811 --> 03:06.609
+A simple success label misses that
+difference.
+
+03:06.709 --> 03:10.383
+So the less friction a grasp needs, the
+higher its target score.
+
+03:10.683 --> 03:16.255
+We also train the model to identify collisions,
+empty grasps and object categories.
+
+03:17.120 --> 03:20.060
+Each grasp now has a predicted quality score
+
+03:20.060 --> 03:22.329
+alongside the detector’s confidence.
+
+03:22.489 --> 03:25.129
+We compared their first choices on
+RealSense,
+
+03:25.129 --> 03:28.189
+focusing on frames where only one was right.
+
+03:28.479 --> 03:33.049
+With GN, quality was right over three times
+as often as confidence.
+
+03:33.439 --> 03:36.792
+With RNGNet, confidence was right more
+often.
+
+03:37.022 --> 03:39.693
+It picked out good grasps the quality score
+missed.
+
+03:40.517 --> 03:44.126
+That difference led us to test several
+weights for each detector.
+
+03:44.276 --> 03:47.346
+We put both scores on the same scale within
+each frame,
+
+03:47.346 --> 03:49.933
+then apply a fixed weight for that detector.
+
+03:50.143 --> 03:52.814
+For GN, we rank by quality alone.
+
+03:53.124 --> 03:56.627
+For RNGNet we give both scores equal weight.
+
+03:57.077 --> 04:01.305
+Back at the box, the grasp that would hit
+the can drops to rank 33.
+
+04:01.475 --> 04:03.271
+The one that clears it comes first.
+
+04:03.411 --> 04:05.131
+Across all nine settings,
+
+04:05.131 --> 04:10.860
+first-choice success rises from about 53% to
+59% on average.
+
+04:11.787 --> 04:13.433
+That covers the first choice.
+
+04:13.583 --> 04:15.923
+To evaluate a longer list of grasps,
+
+04:15.923 --> 04:20.179
+we used GraspNet’s official average
+precision metric, or AP.
+
+04:20.409 --> 04:22.184
+All nine settings improved.
+
+04:22.484 --> 04:25.544
+The largest gain came with GN on RealSense,
+
+04:25.544 --> 04:29.485
+from 35.86 to 49.42.
+
+04:30.125 --> 04:32.845
+In that setting, removing local geometry
+
+04:32.845 --> 04:36.785
+cost 4.43 AP points compared with the full
+model.
+
+04:36.985 --> 04:40.735
+Keeping local geometry but dropping
+shell-wise sampling
+
+04:40.735 --> 04:43.112
+cost 1.15 points.
+
+04:43.312 --> 04:46.262
+So in this setting, it helped to preserve
+detail
+
+04:46.262 --> 04:48.628
+at different distances from the grasp
+center.
+
+04:49.620 --> 04:51.830
+On a real robot, changing the ranking
+
+04:51.830 --> 04:54.701
+can change which object gets picked up
+first.
+
+04:54.801 --> 04:56.661
+Watch this UR3 arm.
+
+04:56.761 --> 04:59.151
+The SBG detector favors the banana,
+
+04:59.151 --> 05:02.120
+but one finger would come close to the cup
+rim.
+
+05:02.220 --> 05:05.509
+The brown carton on the left has room for
+both fingers.
+
+05:05.809 --> 05:08.619
+GraRe moves that grasp from fourteenth to
+first,
+
+05:08.619 --> 05:11.104
+and the robot lifts the carton away.
+
+05:11.817 --> 05:13.741
+Every attempt can change the scene.
+
+05:13.841 --> 05:16.831
+Here we’ve paired GraRe with three different
+detectors.
+
+05:16.931 --> 05:20.306
+Watch the white bottle with the blue cap in
+the middle view.
+
+05:21.146 --> 05:22.366
+It tips over.
+
+05:22.466 --> 05:24.726
+After each attempt the robot looks again,
+
+05:24.726 --> 05:29.062
+ranks a fresh set of grasps and tries the
+first one it can execute.
+
+05:29.162 --> 05:31.406
+On the last attempt it picks up the bottle.
+
+05:32.287 --> 05:35.213
+The grasp on the carton started in
+fourteenth place.
+
+05:35.313 --> 05:38.880
+We tracked how often grasps like that
+succeeded on the robot.
+
+05:38.980 --> 05:44.467
+Across three detectors, the robot made 237
+attempts with GraRe.
+
+05:44.567 --> 05:46.947
+In 37 of them, the grasp had moved
+
+05:46.947 --> 05:49.904
+from tenth place or lower into the top
+three.
+
+05:50.004 --> 05:53.357
+Of those 37 attempts, 35 succeeded.
+
+05:54.253 --> 05:58.247
+Now let’s widen the comparison to all
+attempts with SBG.
+
+05:58.347 --> 06:02.276
+On the left, the original ranking leaves
+three objects on the table.
+
+06:02.376 --> 06:06.007
+On the right, with GraRe, the robot picks up
+the last one.
+
+06:06.107 --> 06:08.393
+We ran ten trials with each ranking.
+
+06:08.493 --> 06:12.679
+A grasp counted as successful if it removed
+at least one object.
+
+06:12.779 --> 06:18.244
+The success rate rose from 70.4% to 87.2%.
+
+06:19.120 --> 06:23.455
+For a task like clearing a table, a
+successful pick is just one step.
+
+06:23.645 --> 06:28.299
+We also counted how many of the ten trials
+ended with an empty table.
+
+06:28.709 --> 06:31.935
+With SBG, that count rose from three to
+nine.
+
+06:32.425 --> 06:34.635
+With GN, it went from one to ten,
+
+06:34.635 --> 06:37.122
+and with EG, from seven to ten.
+
+06:38.520 --> 06:41.745
+The robot cleared more tables with all three
+detectors.
+
+06:41.845 --> 06:46.073
+We also looked at cases where re-ranking
+made a good first choice worse.
+
+06:46.173 --> 06:47.969
+Here’s one from the benchmark.
+
+06:48.069 --> 06:52.041
+RNGNet’s confidence slightly favors the
+better grasp.
+
+06:52.141 --> 06:56.156
+Our quality score favors the second grasp by
+a wider margin.
+
+06:56.256 --> 06:58.585
+Combining the scores swaps the top two.
+
+06:58.885 --> 07:03.625
+The new first choice needs a friction
+coefficient of at least 0.6,
+
+07:03.625 --> 07:06.697
+above the 0.4 threshold for this test.
+
+07:06.797 --> 07:09.137
+We use a fixed weight for each detector,
+
+07:09.137 --> 07:11.857
+but the best balance can vary across scenes.
+
+07:12.753 --> 07:14.592
+Let’s finish with the blue box.
+
+07:14.692 --> 07:18.984
+The grasp that clears the can went from rank
+126 to first.
+
+07:19.084 --> 07:20.984
+GraRe made a better first choice
+
+07:20.984 --> 07:26.320
+by considering the gripper pose, nearby surfaces
+and the shape of the object together.
+
+07:26.420 --> 07:32.184
+On the robot, all three detectors improved both
+grasp success and table clearance rates.
+
+07:32.284 --> 07:35.474
+Next, we’d like to explore how to balance
+the two scores
+
+07:35.474 --> 07:37.856
+based on the scene in front of the robot.
+
+07:38.156 --> 07:39.547
+Thanks for watching.
