@@ -544,3 +544,12 @@ body:has(dialog[open]) { overflow: hidden; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .figure-open:hover :is(img, .enlarge-icon), .clip-card:hover, .action:hover, .showcase-ext:hover { transform: none; }
 }
+
+.plot { display: block; height: auto; margin: auto; font: 14px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.analysis-stage .plot { width: 100%; max-width: 850px; }
+.plot text { pointer-events: none; }
+.plot [data-mark]:hover { stroke: #192c30; stroke-width: 2; }
+@media (max-width: 650px) {
+  .analysis-stage .figure-open:has(.plot) { padding: 32px 6px 12px; }
+  .analysis-stage .plot { max-width: 440px; }
+}

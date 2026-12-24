@@ -4,16 +4,19 @@
 (() => {
   const dialog = document.querySelector('#lightbox');
   const stage = dialog.querySelector('.light-stage');
-  const image = dialog.querySelector('img');
+  const photo = dialog.querySelector('img');
+  let image = photo;
   const minus = dialog.querySelector('[data-zoom="-1"]');
   const plus = dialog.querySelector('[data-zoom="1"]');
   let zoom = 1;
 
   function sizeImage() {
-    if (!image.naturalWidth || !dialog.open) return;
-    const fit = Math.min(stage.clientWidth / image.naturalWidth, stage.clientHeight / image.naturalHeight);
-    image.style.width = (image.naturalWidth * fit * zoom) + 'px';
-    image.style.marginTop = Math.max(0, (stage.clientHeight - image.naturalHeight * fit * zoom) / 2) + 'px';
+    const width = image.viewBox?.baseVal.width || image.naturalWidth;
+    const height = image.viewBox?.baseVal.height || image.naturalHeight;
+    if (!width || !dialog.open) return;
+    const fit = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+    image.style.width = (width * fit * zoom) + 'px';
+    image.style.marginTop = Math.max(0, (stage.clientHeight - height * fit * zoom) / 2) + 'px';
     minus.disabled = zoom <= 1;
     plus.disabled = zoom >= 6;
   }
@@ -30,10 +33,18 @@
   }
 
   document.querySelectorAll('.figure-open').forEach(button => button.addEventListener('click', () => {
-    const source = button.querySelector('img');
-    image.alt = source.alt;
-    dialog.querySelector('#light-title').textContent = source.alt;
-    image.src = source.currentSrc || source.src;
+    const source = button.querySelector('img, .plot');
+    const label = source.alt || source.getAttribute('aria-label');
+    dialog.querySelector('#light-title').textContent = label;
+    if (source.matches('.plot')) {
+      image = source.cloneNode(true);
+      stage.replaceChildren(image);
+    } else {
+      image = photo;
+      stage.replaceChildren(photo);
+      photo.alt = label;
+      photo.src = source.currentSrc || source.src;
+    }
     zoom = 1;
     dialog.showModal();
     sizeImage();

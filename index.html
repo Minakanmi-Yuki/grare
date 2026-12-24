@@ -7,8 +7,10 @@
   <meta name="description" content="GraRe improves the ordering of unchanged grasp candidates from frozen 6-DoF grasp detectors using candidate attributes, shell-stratified local geometry, and object context.">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6D62'/%3E%3Cpath d='M9 9v14h5M23 9v14h-5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23E59A4B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=plots1">
+  <script defer src="experiment-data.js"></script>
+  <script defer src="charts.js"></script>
+  <script defer src="app.js?v=plots1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -466,7 +468,7 @@
       <div class="analysis-view" data-analysis-view="ranking" role="tabpanel">
         <div class="analysis-stage">
           <button class="figure-open" type="button" aria-haspopup="dialog" aria-label="Enlarge Ranking quality analysis">
-            <img src="assets/ranking-analysis.webp" width="2200" height="1857" alt="Ranking quality: DS@K and FS@K curves against detector baseline and offline oracle" loading="lazy">
+            <svg class="plot" data-plot="ranking" role="img" aria-label="Ranking quality: DS@K and FS@K curves against detector baseline and offline oracle"></svg>
             <span class="enlarge-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg></span>
           </button>
         </div>
@@ -485,17 +487,17 @@
       <div class="analysis-view" data-analysis-view="outcomes" role="tabpanel" hidden="">
         <div class="analysis-stage">
           <button class="figure-open" type="button" aria-haspopup="dialog" aria-label="Enlarge Outcome transitions analysis">
-            <img src="assets/outcome-transitions.webp" width="2200" height="1186" alt="Outcome transitions: breakdown of collision and force-closure error shifts" loading="lazy">
+            <svg class="plot" data-plot="outcomes" role="img" aria-label="Outcome transitions: breakdown of collision and force-closure error shifts"></svg>
             <span class="enlarge-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg></span>
           </button>
         </div>
         <div class="analysis-takeaway">
           <div class="analysis-lead">
-            <span class="analysis-badge">47.86% Collision · 49.7% FC</span>
+            <span class="analysis-badge">Failure → Success</span>
             <h3>Both collision and force-closure errors matter</h3>
           </div>
           <div class="analysis-copy">
-            <p>Collision and force-closure failures account for <strong>47.86%</strong> and <strong>49.7%</strong> of failure-to-success changes, respectively, showing gains extend beyond rejecting collisions.</p>
+            <p>Of the failures that GraRe turns into successes, <strong>47.86%</strong> involve collisions. Force-closure failures account for roughly half of the recoveries.</p>
             <p>Force-closure failures account for <strong>63.19%</strong> of success-to-failure regressions (percentages describe changed-outcome groups rather than overall success rate).</p>
           </div>
         </div>
@@ -504,7 +506,7 @@
       <div class="analysis-view" data-analysis-view="fusion" role="tabpanel" hidden="">
         <div class="analysis-stage">
           <button class="figure-open" type="button" aria-haspopup="dialog" aria-label="Enlarge Fusion sensitivity analysis">
-            <img src="assets/fusion-sensitivity.webp" width="2200" height="1617" alt="Fusion sensitivity across score fusion weight lambda" loading="lazy">
+            <svg class="plot" data-plot="fusion" role="img" aria-label="Fusion sensitivity across score fusion weight lambda"></svg>
             <span class="enlarge-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg></span>
           </button>
         </div>
