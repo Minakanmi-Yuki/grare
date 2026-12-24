@@ -32,7 +32,7 @@ const CaseView = (() => {
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const visible=new Set(), held=new Set();
     let rot=start.slice(), phase=0, prev=0, raf=0, timer=0;
-    let enabled=!!button && !reduced.matches, idleAt=0, dirty=true;
+    let enabled=!reduced.matches, idleAt=0, dirty=true;
     const modal=canvases[0].closest('dialog');
     function awake() {
       return visible.size && !document.hidden && (document.querySelector('dialog[open]')===modal);
@@ -133,7 +133,7 @@ const CaseView = (() => {
     const dialogs=new MutationObserver(wake);
     document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
     document.addEventListener('visibilitychange',wake);
-    reduced.addEventListener('change',e=>setMotion(!!button && !e.matches));
+    reduced.addEventListener('change',e=>setMotion(!e.matches));
     if (button) button.onclick=()=>setMotion(!enabled);
     setMotion(enabled);
     return {refresh,reset};
@@ -168,15 +168,21 @@ const CaseView = (() => {
     paint(scene,yaw,pitch) {
       if(!this.resize())return false;
       const {w,h,pixels,depth}=this;
-      const {n,points,colors}=scene.cloud || unpack(scene);
+      const {n,points,colors}=unpack(scene);
       this.view=basis(yaw,pitch);
       const [X,Y,Z]=this.view;
       this.cx=w*.5;this.cy=h*.5;
       let scale = Math.min(w/240,h/186)*scene.zoom;
-      // Fixed framing keeps the camera steady when the top poses change.
       if (scene.poses) {
-        scale=Math.min(w/680,h/445);
-        this.cx+=36*scale;
+        let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+        for (const vertex of scene.meshes[0].vertices) {
+          const x=dot(vertex,X), y=dot(vertex,Y);
+          l=Math.min(l,x); r=Math.max(r,x);
+          b=Math.min(b,y); t=Math.max(t,y);
+        }
+        scale=Math.min(w/(r-l+42),h/(t-b+38));
+        this.cx-=(l+r)*scale/2;
+        this.cy+=(b+t)*scale/2;
       }
       this.scale=scale;
       pixels.fill(0);depth.fill(-10000);
@@ -284,9 +290,9 @@ const watchCases=new IntersectionObserver(entries=>{
 },{rootMargin:'500px'});
 pairs.forEach(pair=>watchCases.observe(pair));
 
-// GraspNet-Baseline, scene 0100 / RealSense / 0000–0255. Build the geometry once,
+// GraspNet-Baseline, scene 0100 / RealSense / 0000. Build the geometry once,
 // then shade each pose with its two independently normalized scores.
-function buildGrippers(scene) {
+function renderOverview(scene) {
   const vertices=[],faces=[];
   for (const [center,R,width,depth,scores] of scene.poses) {
     const colors=scores.map(v=>[26+220*v,49-26*v,246-215*v]);
@@ -309,169 +315,30 @@ function buildGrippers(scene) {
     block(-24,-width/2,4,width);
     block(-64,-2,40,4);
   }
-  scene.meshes=[{vertices,faces}];
-}
-
-// Each chunk packs 16 WebP frames. RGB and quantized depth occupy the same
-// bitmap so the two scores, depth samples and colors cannot drift apart.
-(() => {
+  Object.assign(scene,{meshes:[{vertices,faces}],radius:1.85,zoom:1});
   const canvases=[...document.querySelectorAll('.compare-media canvas')];
   const views=canvases.map(canvas=>({canvas,ctx:canvas.getContext('2d')}));
-  const surface=new CaseView.Surface(canvases[0],Math.min(1.8,Math.max(1.4,devicePixelRatio)));
-  const status=document.querySelector('.overview-status');
-  const counter=document.querySelector('.frame-count');
-  const chunks=new Map();
-  const buffer=document.createElement('canvas');
-  buffer.width=852; buffer.height=600;
-  const ctx=buffer.getContext('2d',{willReadFrequently:true});
-  const points=new Float32Array(426*240*3), colors=new Uint32Array(426*240);
-  const offsets=[];
-  let poses,scene,yaw=0,pitch=0,index=0,visible=false,pending=false,timer,failed=false;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  async function read(name) {
-    const response=await fetch('assets/scene100/'+name+'.bin');
-    if(!response.ok)throw new Error('Missing scene data');
-    return new DataView(await response.arrayBuffer());
-  }
-  function chunk(id) {
-    if(!chunks.has(id))chunks.set(id,read(id).then(data=>{
-      const frames=[];
-      for(let i=0;i<data.byteLength;){
-        const n=data.getUint32(i,true);
-        i+=4;
-        frames.push(new Uint8Array(data.buffer,i,n));
-        i+=n;
-      }
-      return frames;
-    }).catch(error=>{ chunks.delete(id); throw error; }));
-    return chunks.get(id);
-  }
-  function loadPoses(frame) {
-    let offset=offsets[frame];
-    const count=poses.getUint8(offset++);
-    const next=scale=>{
-      const value=poses.getInt16(offset,true)/scale;
-      offset+=2;
-      return value;
-    };
-    const row=()=>[next(30000),next(30000),next(30000)];
-    return Array.from({length:count},()=>{
-      const center=[next(10),next(10),next(10)];
-      const [x,y,z]=[row(),row(),row()];
-      return [[center[0],center[2]-470,-center[1]],[x,z,y.map(v=>-v)],next(10),next(10),[next(30000),next(30000)]];
-    });
-  }
-  function reconstruct(bitmap,frame) {
-    ctx.drawImage(bitmap,0,0);
-    bitmap.close();
-    const pixels=ctx.getImageData(0,0,852,600).data;
-    const rgb=new Uint32Array(pixels.buffer);
-    let n=0;
-    for(let j=0;j<240;j++)for(let i=0;i<426;i++){
-      const code=pixels[4*((480+j%120)*852+i+(j>=120?426:0))];
-      if(code<5)continue;
-      const z=160+3*(code-2);
-      points[n*3]=(3*i+1-651.315)*z/927.17;
-      points[n*3+1]=z-470;
-      points[n*3+2]=(349.621-3*j-1)*z/927.367;
-      colors[n++]=rgb[(2*j+1)*852+2*i+1];
-    }
-    const data={cloud:{points,colors,n},poses:loadPoses(frame),radius:2.3,zoom:1};
-    buildGrippers(data);
-    return data;
-  }
-  CaseView.orbit(canvases,[0,0],(a,b)=>{
-    yaw=a;pitch=b;
-    if(scene)surface.compare(scene,views,yaw,pitch);
-  });
-  const awake=()=>visible&&!document.hidden&&!document.querySelector('dialog[open]');
-  // Cache one compressed loop. Limit concurrent transfers, and keep only
-  // three decoded bitmaps ahead of the current synchronized pair.
-  let buffered=false,deadline=0;
-  const queue=new Map();
-  const interval=1000/16;
-  async function preload() {
-    let next=1;
-    async function worker(){
-      while(awake()&&!reduced.matches&&next<16)await chunk(next++);
-    }
-    await Promise.all(Array.from({length:4},worker));
-    buffered=next===16;
-  }
-  function decode(i){
-    if(!queue.has(i)){
-      const job=chunk(i>>4).then(frames=>
-        createImageBitmap(new Blob([frames[i%16]],{type:'image/webp'})));
-      queue.set(i,job);
-      job.catch(()=>queue.delete(i));
-    }
-    return queue.get(i);
-  }
-  function show(image){
-    scene=reconstruct(image,index);
+  const surface=new CaseView.Surface(canvases[0],2);
+  CaseView.orbit(canvases,[0,0],(yaw,pitch)=>{
     surface.compare(scene,views,yaw,pitch);
-    for(const canvas of canvases)canvas.dataset.frame=index;
-    counter.textContent='Scene 0100  ·  Frame '+String(index).padStart(4,'0')+' / 0255';
-    counter.hidden=false;
-    status.hidden=true;
-    index=(index+1)%256;
+    document.querySelector('.overview-status').hidden=true;
+  },{arc:16,tilt:7,period:14000,fps:24});
+}
+function requestOverview() {
+  const script=document.createElement('script');
+  script.src='assets/overview.js';
+  script.onerror=()=>{
+    const retry=document.createElement('button');
+    retry.textContent='Reload 3D views';
+    retry.onclick=()=>{retry.disabled=true;requestOverview()};
+    document.querySelector('.overview-status').replaceChildren(retry);
+  };
+  document.head.appendChild(script);
+}
+const nearOverview=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){
+    nearOverview.disconnect();
+    requestOverview();
   }
-  async function tick() {
-    if(!awake()||pending||failed||(reduced.matches&&scene))return;
-    pending=true;
-    try {
-      if(!poses){
-        const [data]=await Promise.all([read('poses'),chunk(0)]);
-        poses=data;
-        let at=0;
-        for(let i=0;i<256;i++){
-          offsets.push(at);
-          at+=1+32*poses.getUint8(at);
-        }
-      }
-      if(!awake())return;
-      if(scene&&!buffered){
-        counter.textContent='Scene 0100  ·  Buffering 3D sequence…';
-        await preload();
-        if(!buffered||!awake()||reduced.matches)return;
-        deadline=0;
-      }
-      if(buffered){
-        decode((index+1)%256);
-        decode((index+2)%256);
-      }
-      const image=await decode(index);
-      if(!awake()||(scene&&reduced.matches))return;
-      queue.delete(index);
-      const now=performance.now();
-      if(!deadline||now-deadline>interval)deadline=now;
-      show(image);
-      deadline+=interval;
-      schedule();
-    } catch(error) {
-      failed=true;
-      chunks.delete(index>>4);
-      const retry=document.createElement('button');
-      retry.textContent='Reload 3D sequence';
-      retry.onclick=()=>{failed=false;status.hidden=true;tick()};
-      status.replaceChildren(retry);
-      status.hidden=false;
-    } finally { pending=false; }
-  }
-  function schedule(){
-    if(!awake()||reduced.matches)return;
-    timer=requestAnimationFrame(now=>{
-      if(now+4>=deadline)tick();
-      else schedule();
-    });
-  }
-  function wake(){cancelAnimationFrame(timer);deadline=0;tick()}
-  document.addEventListener('visibilitychange',wake);
-  reduced.addEventListener('change',wake);
-  const dialogs=new MutationObserver(wake);
-  document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
-    wake();
-  }).observe(document.querySelector('.compare-grid'));
-})();
+},{rootMargin:'500px'});
+nearOverview.observe(document.querySelector('.compare-grid'));
