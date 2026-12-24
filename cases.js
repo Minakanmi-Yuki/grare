@@ -173,16 +173,10 @@ const CaseView = (() => {
       const [X,Y,Z]=this.view;
       this.cx=w*.5;this.cy=h*.5;
       let scale = Math.min(w/240,h/186)*scene.zoom;
+      // Fixed framing keeps the camera steady when the top poses change.
       if (scene.poses) {
-        let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
-        for (const vertex of scene.meshes[0].vertices) {
-          const x=dot(vertex,X), y=dot(vertex,Y);
-          l=Math.min(l,x); r=Math.max(r,x);
-          b=Math.min(b,y); t=Math.max(t,y);
-        }
-        scale=Math.min(w/530,h/356,w/(r-l+24),h/(t-b+24));
-        this.cx-=(l+r)*scale/2;
-        this.cy+=(b+t)*scale/2;
+        scale=Math.min(w/680,h/445);
+        this.cx+=36*scale;
       }
       this.scale=scale;
       pixels.fill(0);depth.fill(-10000);
@@ -323,7 +317,7 @@ function buildGrippers(scene) {
 (() => {
   const canvases=[...document.querySelectorAll('.compare-media canvas')];
   const views=canvases.map(canvas=>({canvas,ctx:canvas.getContext('2d')}));
-  const surface=new CaseView.Surface(canvases[0],Math.min(2,Math.max(1.6,devicePixelRatio)));
+  const surface=new CaseView.Surface(canvases[0],Math.min(1.8,Math.max(1.4,devicePixelRatio)));
   const status=document.querySelector('.overview-status');
   const counter=document.querySelector('.frame-count');
   const chunks=new Map();
@@ -391,12 +385,41 @@ function buildGrippers(scene) {
     if(scene)surface.compare(scene,views,yaw,pitch);
   });
   const awake=()=>visible&&!document.hidden&&!document.querySelector('dialog[open]');
+  // Cache one compressed loop. Limit concurrent transfers, and keep only
+  // three decoded bitmaps ahead of the current synchronized pair.
+  let buffered=false,deadline=0;
+  const queue=new Map();
+  const interval=1000/16;
+  async function preload() {
+    let next=1;
+    async function worker(){
+      while(awake()&&!reduced.matches&&next<16)await chunk(next++);
+    }
+    await Promise.all(Array.from({length:4},worker));
+    buffered=next===16;
+  }
+  function decode(i){
+    if(!queue.has(i)){
+      const job=chunk(i>>4).then(frames=>
+        createImageBitmap(new Blob([frames[i%16]],{type:'image/webp'})));
+      queue.set(i,job);
+      job.catch(()=>queue.delete(i));
+    }
+    return queue.get(i);
+  }
+  function show(image){
+    scene=reconstruct(image,index);
+    surface.compare(scene,views,yaw,pitch);
+    for(const canvas of canvases)canvas.dataset.frame=index;
+    counter.textContent='Scene 0100  ·  Frame '+String(index).padStart(4,'0')+' / 0255';
+    counter.hidden=false;
+    status.hidden=true;
+    index=(index+1)%256;
+  }
   async function tick() {
     if(!awake()||pending||failed||(reduced.matches&&scene))return;
-    const start=performance.now();
     pending=true;
     try {
-      const id=index>>4;
       if(!poses){
         const [data]=await Promise.all([read('poses'),chunk(0)]);
         poses=data;
@@ -406,20 +429,25 @@ function buildGrippers(scene) {
           at+=1+32*poses.getUint8(at);
         }
       }
-      const frames=await chunk(id);
       if(!awake())return;
-      if(index%16===6&&id<15)chunk(id+1).catch(()=>{});
-      const image=await createImageBitmap(new Blob([frames[index%16]],{type:'image/webp'}));
-      if(!awake()){image.close();return}
-      scene=reconstruct(image,index);
-      // Both canvases update in one synchronous task before the next paint.
-      surface.compare(scene,views,yaw,pitch);
-      for(const canvas of canvases)canvas.dataset.frame=index;
-      counter.textContent='Scene 0100  ·  Frame '+String(index).padStart(4,'0')+' / 0255';
-      counter.hidden=false;
-      status.hidden=true;
-      index=(index+1)%256;
-      timer=setTimeout(tick,Math.max(0,100-(performance.now()-start)));
+      if(scene&&!buffered){
+        counter.textContent='Scene 0100  ·  Buffering 3D sequence…';
+        await preload();
+        if(!buffered||!awake()||reduced.matches)return;
+        deadline=0;
+      }
+      if(buffered){
+        decode((index+1)%256);
+        decode((index+2)%256);
+      }
+      const image=await decode(index);
+      if(!awake()||(scene&&reduced.matches))return;
+      queue.delete(index);
+      const now=performance.now();
+      if(!deadline||now-deadline>interval)deadline=now;
+      show(image);
+      deadline+=interval;
+      schedule();
     } catch(error) {
       failed=true;
       chunks.delete(index>>4);
@@ -430,7 +458,14 @@ function buildGrippers(scene) {
       status.hidden=false;
     } finally { pending=false; }
   }
-  function wake(){clearTimeout(timer);tick()}
+  function schedule(){
+    if(!awake()||reduced.matches)return;
+    timer=requestAnimationFrame(now=>{
+      if(now+4>=deadline)tick();
+      else schedule();
+    });
+  }
+  function wake(){cancelAnimationFrame(timer);deadline=0;tick()}
   document.addEventListener('visibilitychange',wake);
   reduced.addEventListener('change',wake);
   const dialogs=new MutationObserver(wake);
