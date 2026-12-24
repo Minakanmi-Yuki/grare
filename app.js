@@ -247,7 +247,7 @@ document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(v
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const panels = document.querySelectorAll(
-    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .ab-card, .analysis-card, .robot-video-grid, .robot-results-grid, .keyframe-grid, #citation pre'
+    '#overview .abstract-card, #overview .compare-card, #demo .video-showcase, #method .paper-figure, .analysis-card, .robot-video-grid, .robot-results-grid, .keyframe-grid, #citation pre'
   );
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {

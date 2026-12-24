@@ -238,7 +238,7 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .method-intro strong { color: var(--accent-deep); font-weight: 600; }
 
 /* Shared Card Shell */
-.ab-card, .analysis-card, .robot-table-card, .callout-card, .latency-card {
+.analysis-card, .robot-table-card, .callout-card, .latency-card {
   min-width: 0;
   background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
 }
@@ -246,59 +246,89 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 /* Compact benchmark */
 .benchmark-finding { margin-top: 8px; font: 400 1.03rem/1.45 var(--serif); text-wrap: pretty; }
 .benchmark-finding strong { font-weight: 600; color: var(--accent-deep); }
-#results .key { flex-shrink: 0; }
-#results { padding-block: 24px; }
-#results header { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px }
-#results .key { font-size:15px; color:#596763; display:flex; align-items:center; gap:9px; padding-bottom:3px }
-#results .key b { color:var(--accent-deep) }
-#results .key span { color:#30423f; border-right:1px solid #ced6d2; padding-right:14px; margin-right:5px }
-#results table { background:white; border-collapse:collapse; width:100%; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.4 }
-#results td, #results th { padding:7px 6px; text-align:center; border-bottom:1px solid #e6ebe8; white-space:nowrap }
-#results thead th { font-size:14px; color:#455650; font-weight:600; border-top:1.5px solid #293c35; border-bottom:1px solid #98aba3; background:#f4f6f3 }
-#results tbody th { font-weight:600 }
-#results th:first-child, #results .det { text-align:left; padding-left:17px }
-#results .cam { vertical-align:top; color:#193e36; font-size:15px }
-#results tbody+tbody tr:first-child>* { border-top:1.5px solid #92a69d }
-#results table { border-bottom:1.5px solid #293c35 }
-#results tbody:last-child tr:last-child>*, #results tbody:last-child .cam { border-bottom:none }
-#results td { color:#63706c }
-#results td b { font-weight:650; color:#0b534b }
-#results td i { font-style:normal; color:#afb9b5; margin:0 7px }
-#results .gain { color:#0c7060; font-weight:620 }
-#results .avg { background:#f2f8f5 }
-#results .mobile { display:none }
-#results .key b:before, #results .key em:before { content:""; display:inline-block; width:16px; height:5px; vertical-align:middle; border-radius:1px; margin-right:6px; background:#10786a }
-#results .key em { font-style:normal }
-#results .key em:before { background:#a9bab6 }
-#results .bars { display:inline-grid; gap:3px; width:clamp(112px,13vw,162px); vertical-align:middle; margin-left:16px }
-#results .bars span { height:5px; border-radius:1px; background:#a9bab6 }
-#results .bars span+span { background:#10786a }
-#results .avg { white-space:nowrap }
+:is(#results, #ablations) .key { flex-shrink: 0; }
+:is(#results, #ablations) { padding-block: 24px; }
+:is(#results, #ablations) header { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px }
+:is(#results, #ablations) .key { font-size:15px; color:#596763; display:flex; align-items:center; gap:9px; padding-bottom:3px }
+:is(#results, #ablations) .key b { color:var(--accent-deep) }
+:is(#results, #ablations) .key span { color:#30423f; border-right:1px solid #ced6d2; padding-right:14px; margin-right:5px }
+:is(#results, #ablations) table { background:white; border-collapse:collapse; width:100%; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.4 }
+:is(#results, #ablations) td, :is(#results, #ablations) th { padding:7px 6px; text-align:center; border-bottom:1px solid #e6ebe8; white-space:nowrap }
+:is(#results, #ablations) thead th { font-size:14px; color:#455650; font-weight:600; border-top:1.5px solid #293c35; border-bottom:1px solid #98aba3; background:#f4f6f3 }
+:is(#results, #ablations) tbody th { font-weight:600 }
+:is(#results, #ablations) th:first-child, :is(#results, #ablations) .det { text-align:left; padding-left:17px }
+:is(#results, #ablations) .cam { vertical-align:top; color:#193e36; font-size:15px }
+:is(#results, #ablations) tbody+tbody tr:first-child>* { border-top:1.5px solid #92a69d }
+:is(#results, #ablations) table { border-bottom:1.5px solid #293c35 }
+:is(#results, #ablations) tbody:last-child tr:last-child>*, :is(#results, #ablations) tbody:last-child .cam { border-bottom:none }
+:is(#results, #ablations) td { color:#63706c }
+:is(#results, #ablations) td b { font-weight:650; color:#0b534b }
+:is(#results, #ablations) td i { font-style:normal; color:#afb9b5; margin:0 7px }
+:is(#results, #ablations) .gain { color:#0c7060; font-weight:620 }
+:is(#results, #ablations) .avg { background:#f2f8f5 }
+:is(#results, #ablations) .mobile { display:none }
+:is(#results, #ablations) .key b:before, :is(#results, #ablations) .key em:before { content:""; display:inline-block; width:16px; height:5px; vertical-align:middle; border-radius:1px; margin-right:6px; background:#10786a }
+:is(#results, #ablations) .key em { font-style:normal }
+:is(#results, #ablations) .key em:before { background:#a9bab6 }
+:is(#results, #ablations) .bars { display:inline-grid; gap:3px; width:clamp(112px,13vw,162px); vertical-align:middle; margin-left:16px }
+:is(#results, #ablations) .bars span { height:5px; border-radius:1px; background:#a9bab6 }
+:is(#results, #ablations) .bars span+span { background:#10786a }
+:is(#results, #ablations) .avg { white-space:nowrap }
 @media(max-width:940px){
-#results .bars { display:grid; gap:2px; width:88%; margin:2px auto 0 }
-#results .bars span { height:3px }
-#results .avg { padding:1px 0 }
-#results td { line-height:1.24 }
-#results .key { gap:6px }
-#results header { align-items:start; flex-direction:column; margin-bottom:10px }
-#results .key { font-size:13px }
-#results .cam, #results .camhead { display:none }
-#results .mobile { display:table-row }
-#results .mobile th { background:#faf9f6; color:#174a42; padding:6px 4px 4px; font-size:14px }
-#results td i { display:none }
-#results td b { display:block }
-#results table { font-size:clamp(11px,3.35vw,15px) }
-#results thead th { font-size:clamp(10px,3vw,14px) }
-#results th, #results td, #results th:first-child, #results .det { padding:4px 1px }
-#results .det { font-size:clamp(10px,3.15vw,14px) }
+:is(#results, #ablations) .bars { display:grid; gap:2px; width:88%; margin:2px auto 0 }
+:is(#results, #ablations) .bars span { height:3px }
+:is(#results, #ablations) .avg { padding:1px 0 }
+:is(#results, #ablations) td { line-height:1.24 }
+:is(#results, #ablations) .key { gap:6px }
+:is(#results, #ablations) header { align-items:start; flex-direction:column; margin-bottom:10px }
+:is(#results, #ablations) .key { font-size:13px }
+:is(#results, #ablations) .cam, :is(#results, #ablations) .camhead { display:none }
+:is(#results, #ablations) .mobile { display:table-row }
+:is(#results, #ablations) .mobile th { background:#faf9f6; color:#174a42; padding:6px 4px 4px; font-size:14px }
+:is(#results, #ablations) td i { display:none }
+:is(#results, #ablations) td b { display:block }
+:is(#results, #ablations) table { font-size:clamp(11px,3.35vw,15px) }
+:is(#results, #ablations) thead th { font-size:clamp(10px,3vw,14px) }
+:is(#results, #ablations) th, :is(#results, #ablations) td, :is(#results, #ablations) th:first-child, :is(#results, #ablations) .det { padding:4px 1px }
+:is(#results, #ablations) .det { font-size:clamp(10px,3.15vw,14px) }
+}
+
+/* Ablations */
+#ablations td{color:#435650}
+#ablations td b{font-weight:inherit;color:inherit}
+#ablations .full>*{background:#edf6f2;color:#09594e;font-weight:700}
+#ablations .base>*{color:#687872}
+#ablations .loss{display:inline-block;vertical-align:middle;width:64px;background:#edf1ef;margin-left:9px;border-radius:2px;overflow:hidden}
+#ablations .loss span{display:block;height:6px;background:#328578}
+#ablations td:last-child{color:#11685c;font-weight:600}
+#ablations .full td:last-child,#ablations .base td:last-child{color:#6c7b77}
+#ablations .loss-val{display:inline-block;min-width:4ch;text-align:right}
+#ablations .key{white-space:nowrap}
+#ablations td i{margin:0 4px}
+#ablations .mini{display:none}
+@media(max-width:1040px){
+#ablations thead th:last-child{white-space:normal}
+#ablations header{align-items:start;flex-direction:column}
+#ablations td b{display:block}
+#ablations td i{display:none}
+#ablations .loss{display:block;margin:3px auto 0;width:85%}
+#ablations table{table-layout:fixed}
+#ablations th:first-child{width:23%;white-space:normal}
+#ablations td,#ablations th{padding:5px 1px}
+#ablations .loss-val{text-align:center;min-width:0}
+}
+@media(max-width:560px){
+#ablations{margin-inline:-8px}
+#ablations table{font-size:clamp(10px,3vw,14px)}
+#ablations th:first-child{padding-left:2px;width:22%}
+#ablations th{font-size:clamp(9px,2.65vw,13px);line-height:1.25}
+#ablations .mini{display:inline}
+#ablations .wide{display:none}
+#ablations .key{font-size:12px}
+#ablations .benchmark-finding{font-size:16px}
 }
 
 /* Table headings */
-.ab-card { padding: 24px 28px; }
-.ab-head {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px 20px; margin-bottom: 20px;
-}
 .results-sub { margin-top: 4px; font-size: .84rem; color: var(--muted); }
 .results-sub strong { color: var(--accent-deep); font-weight: 650; }
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -311,21 +341,6 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 .data-table tbody td { font-family: var(--mono); font-size: .77rem; color: var(--muted); }
 .data-table tbody tr:last-child th, .data-table tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
 
-/* Laser-Aligned Number Pairs (Detector / GraRe, RS / KN) */
-.pair {
-  display: inline-grid; grid-template-columns: 5.1ch 1.4ch 5.1ch;
-  align-items: baseline; justify-items: end;
-}
-.pair .v-base { color: var(--muted); }
-.pair .v-sep { justify-self: center; color: #AEB9B4; }
-.pair .v-ours { color: var(--accent-deep); font-weight: 700; }
-.pair .v-dash { justify-self: center; color: #AEB9B4; }
-
-/* Ablation Table */
-.ab-table { table-layout: fixed; min-width: 760px; }
-.ab-table .col-var { width: 174px; }
-.ab-table .col-ab { width: auto; }
-.ab-unit { font: 550 .76rem/1.4 var(--mono); color: var(--muted); padding: 4px 10px; border-radius: 999px; background: #FAF9F6; border: 1px solid var(--border); }
 .data-table tbody tr.is-ours { background: var(--accent-soft); }
 .data-table tbody tr.is-ours th { color: var(--accent-deep); }
 .data-table tbody tr.is-ours td { color: var(--ink); }
@@ -487,7 +502,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 860px) {
   .hero-br { display: none; }
-  .abstract-card, .compare-card, .ab-card, .robot-table-card, .callout-card, .latency-card { padding: 18px; }
+  .abstract-card, .compare-card, .robot-table-card, .callout-card, .latency-card { padding: 18px; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 36px); }
