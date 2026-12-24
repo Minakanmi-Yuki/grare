@@ -74,9 +74,11 @@ const CaseView = (() => {
     }
     function setMotion(on) {
       enabled=on;idleAt=0;prev=0;
-      button.title=on?'Pause rotation':'Start rotation';
-      button.setAttribute('aria-label',button.title);
-      button.textContent=on?'Ⅱ':'▶';
+      if (button) {
+        button.title=on?'Pause rotation':'Start rotation';
+        button.setAttribute('aria-label',button.title);
+        button.textContent=on?'Ⅱ':'▶';
+      }
       if(!on)sleep();
       refresh();
     }
@@ -132,7 +134,7 @@ const CaseView = (() => {
     document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
     document.addEventListener('visibilitychange',wake);
     reduced.addEventListener('change',e=>setMotion(!e.matches));
-    button.onclick=()=>setMotion(!enabled);
+    if (button) button.onclick=()=>setMotion(!enabled);
     setMotion(enabled);
     return {refresh,reset};
   }
@@ -170,10 +172,21 @@ const CaseView = (() => {
       this.view=basis(yaw,pitch);
       const [X,Y,Z]=this.view;
       this.cx=w*.5;this.cy=h*.5;
-      const scale = Math.min(w/240,h/186)*scene.zoom;
+      let scale = Math.min(w/240,h/186)*scene.zoom;
+      if (scene.poses) {
+        let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+        for (const vertex of scene.meshes[0].vertices) {
+          const x=dot(vertex,X), y=dot(vertex,Y);
+          l=Math.min(l,x); r=Math.max(r,x);
+          b=Math.min(b,y); t=Math.max(t,y);
+        }
+        scale=Math.min(w/(r-l+42),h/(t-b+38));
+        this.cx-=(l+r)*scale/2;
+        this.cy+=(b+t)*scale/2;
+      }
       this.scale=scale;
       pixels.fill(0);depth.fill(-10000);
-      const r0=Math.max(1.14,scale*(1.38));
+      const r0=Math.max(1.14,scale*(scene.radius || 1.38));
       for(let i=0,j=0;i<n;++i,j+=3){
         const x=points[j],y=points[j+1],z=points[j+2];
         const sx=this.cx+scale*(X[0]*x+X[1]*y);
@@ -213,16 +226,17 @@ const CaseView = (() => {
       }
       this.background.set(this.pixels);
       this.z.set(this.depth);
-      scene.meshes.forEach(({vertices,faces},i)=>{
+      views.forEach(({canvas,ctx,color},i)=>{
+        const {vertices,faces} = scene.meshes[scene.poses ? 0 : i];
         if(i){ this.pixels.set(this.background); this.depth.set(this.z); }
         const points = vertices.map(v=>this.project(v));
-        const {canvas,ctx,color}=views[i];
+
         for(const face of faces) {
-          const [a,b,c]=face.map(j=>points[j]);
+          const a=points[face[0]],b=points[face[1]],c=points[face[2]];
           const u=b.map((v,j)=>v-a[j]), v=c.map((t,j)=>t-a[j]);
           const n=u.map((_,j)=>u[(j+1)%3]*v[(j+2)%3]-v[(j+1)%3]*u[(j+2)%3]);
           const light=.76+.36*Math.abs(n[2])/(Math.hypot(...n)||1);
-          this.triangle(a,b,c,rgba(...color.map(x=>Math.min(255,Math.round(x*light)))));
+          this.triangle(a,b,c,rgba(...(face.colors?.[i] || color).map(x=>Math.min(255,Math.round(x*light)))));
         }
         this.copyTo(canvas,ctx);
       });
@@ -275,3 +289,56 @@ const watchCases=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'500px'});
 pairs.forEach(pair=>watchCases.observe(pair));
+
+// GraspNet-Baseline, scene 0100 / RealSense / 0000. Build the geometry once,
+// then shade each pose with its two independently normalized scores.
+function renderOverview(scene) {
+  const vertices=[],faces=[];
+  for (const [center,R,width,depth,scores] of scene.poses) {
+    const colors=scores.map(v=>[26+220*v,49-26*v,246-215*v]);
+    function block(x,y,length,w) {
+      const start=vertices.length;
+      for (let i=0;i<8;i++) {
+        const a=x+(i&1?length:0), b=y+(i&2?w:0), c=i&4?2:-2;
+        vertices.push(R.map(([u,v,t],j)=>center[j]+u*a+v*b+t*c));
+      }
+      for (const [a,b,c,d] of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]]) {
+        for(const triangle of [[a,b,c],[a,c,d]]){
+          const face=triangle.map(i=>start+i);
+          face.colors=colors;
+          faces.push(face);
+        }
+      }
+    }
+    block(-24,-width/2-4,depth+24,4);
+    block(-24,width/2,depth+24,4);
+    block(-24,-width/2,4,width);
+    block(-64,-2,40,4);
+  }
+  Object.assign(scene,{meshes:[{vertices,faces}],radius:1.85,zoom:1});
+  const canvases=[...document.querySelectorAll('.compare-media canvas')];
+  const views=canvases.map(canvas=>({canvas,ctx:canvas.getContext('2d')}));
+  const surface=new CaseView.Surface(canvases[0],2);
+  CaseView.orbit(canvases,[0,0],(yaw,pitch)=>{
+    surface.compare(scene,views,yaw,pitch);
+    document.querySelector('.overview-status').hidden=true;
+  },{arc:16,tilt:7,period:14000,fps:24});
+}
+function requestOverview() {
+  const script=document.createElement('script');
+  script.src='assets/overview.js';
+  script.onerror=()=>{
+    const retry=document.createElement('button');
+    retry.textContent='Reload 3D views';
+    retry.onclick=()=>{retry.disabled=true;requestOverview()};
+    document.querySelector('.overview-status').replaceChildren(retry);
+  };
+  document.head.appendChild(script);
+}
+const nearOverview=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){
+    nearOverview.disconnect();
+    requestOverview();
+  }
+},{rootMargin:'500px'});
+nearOverview.observe(document.querySelector('.compare-grid'));

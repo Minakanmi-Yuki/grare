@@ -101,69 +101,6 @@
   });
 })();
 
-/* Synced Before / After Re-Ranking Videos */
-(() => {
-  const videos = [...document.querySelectorAll('.sync-video')];
-  const toggle = document.querySelector('#motion-toggle');
-  const status = document.querySelector('#motion-status');
-  if (!videos.length || !toggle) return;
-  let userPaused = false;
-  let inView = false;
-  let epoch = null;
-  let pausedAt = 0;
-
-  function align(v, elapsed) {
-    if (!Number.isFinite(v.duration) || v.duration <= 0 || v.readyState < 2) return;
-    const target = elapsed % v.duration;
-    const diff = Math.abs(v.currentTime - target);
-    if (Math.min(diff, v.duration - diff) > 0.16) v.currentTime = target;
-  }
-
-  function syncPlay() {
-    if (userPaused || !inView || document.hidden) {
-      videos.forEach(v => v.pause());
-      return;
-    }
-    if (epoch === null) epoch = performance.now() - pausedAt * 1000;
-    const elapsed = (performance.now() - epoch) / 1000;
-    videos.forEach(v => {
-      align(v, elapsed);
-      v.play().catch(() => {});
-    });
-  }
-
-  toggle.addEventListener('click', () => {
-    userPaused = !userPaused;
-    if (userPaused) {
-      pausedAt = epoch === null ? 0 : (performance.now() - epoch) / 1000;
-      epoch = null;
-      videos.forEach(v => v.pause());
-      toggle.textContent = 'Play sync';
-      toggle.setAttribute('aria-pressed', 'true');
-      if (status) status.textContent = 'Comparison videos paused.';
-    } else {
-      epoch = performance.now() - pausedAt * 1000;
-      toggle.textContent = 'Pause sync';
-      toggle.setAttribute('aria-pressed', 'false');
-      if (status) status.textContent = 'Comparison videos playing.';
-      syncPlay();
-    }
-  });
-
-  const obs = new IntersectionObserver(entries => {
-    inView = entries.some(e => e.isIntersecting);
-    syncPlay();
-  }, { threshold: 0.12 });
-  obs.observe(document.querySelector('.compare-card'));
-  document.addEventListener('visibilitychange', syncPlay);
-  setInterval(() => {
-    if (!userPaused && inView && !document.hidden && epoch !== null) {
-      const elapsed = (performance.now() - epoch) / 1000;
-      videos.forEach(v => { align(v, elapsed); if (v.paused && !v.error) v.play().catch(() => {}); });
-    }
-  }, 1000);
-})();
-
 /* HF Demo Video Viewport Playback */
 (() => {
   const showcase = document.querySelector('#demo .video-showcase');

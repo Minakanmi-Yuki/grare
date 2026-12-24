@@ -188,8 +188,10 @@ sup { color: var(--accent); font-size: .68em; line-height: 0; font-weight: 600; 
 }
 .compare-pane.is-ours .compare-bar { background: var(--accent-soft); color: var(--accent-deep); border-bottom-color: rgb(15 109 98 / 18%); }
 .compare-bar em { font-style: normal; font-weight: 500; font-size: .76rem; color: var(--muted); font-family: var(--mono); }
-.compare-media { aspect-ratio: 16 / 9; background: #fff; overflow: hidden; }
-.compare-media video { display: block; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.compare-media { aspect-ratio: 1.72; background: #eef2f1; overflow: hidden; }
+.compare-media canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
+.compare-media canvas.dragging { cursor:grabbing; }
+.overview-status { text-align:center; color:var(--muted); }
 
 /* Video Demo (Frameless, zero black bars) */
 .demo-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }

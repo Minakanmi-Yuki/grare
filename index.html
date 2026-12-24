@@ -7,11 +7,11 @@
   <meta name="description" content="GraRe improves the ordering of unchanged grasp candidates from frozen 6-DoF grasp detectors using candidate attributes, shell-stratified local geometry, and object context.">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6D62'/%3E%3Cpath d='M9 9v14h5M23 9v14h-5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23E59A4B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=plots2">
+  <link rel="stylesheet" href="styles.css?v=poses1">
   <script defer src="experiment-data.js"></script>
-  <script defer src="cases.js"></script>
+  <script defer src="cases.js?v=poses1"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=plots2"></script>
+  <script defer src="app.js?v=poses1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -95,38 +95,31 @@
   <section id="overview" aria-labelledby="overview-heading">
     <div class="section-head"><p class="eyebrow">01 · Overview</p><h2 id="overview-heading">Abstract</h2></div>
     <div class="abstract-card">
-      <p>Existing 6-DoF grasp detectors typically rank grasp candidates by detector confidence. However, our analysis on GraspNet-1Billion shows that detector confidence is often poorly aligned with grasp quality, leaving successful grasp candidates at low ranks. Motivated by this observation, we study whether learned re-ranking can improve candidate ordering while keeping detector parameters and grasp candidates unchanged.</p>
-      <p>We propose <strong>GraRe</strong>, which estimates grasp quality from candidate attributes, shell-stratified local geometry, and object context. Candidate attributes condition the local geometric and object-context representations, and a Transformer fuses all three feature types. The predicted quality is combined with detector confidence to produce the final ranking.</p>
-      <p>Experiments on GraspNet-1Billion with five frozen detectors show consistent improvements across all nine detector–camera configurations, with gains of up to <strong>+13.56 Average AP</strong>. Real-robot experiments on a UR3 arm further demonstrate robust grasping and tabletop clearing in cluttered scenes.</p>
+      <p>Existing 6-DoF grasp detectors typically rank grasp candidates by detector confidence. However, our analysis on GraspNet-1Billion shows that detector confidence is often poorly aligned with grasp quality, leaving successful grasp candidates at low ranks. Motivated by this observation, we study whether learned re-ranking can improve candidate ordering while keeping detector parameters and grasp candidates unchanged. We propose <strong>GraRe</strong>, which estimates grasp quality from candidate attributes, shell-stratified local geometry, and object context. Candidate attributes condition the local geometric and object-context representations, and a Transformer fuses all three feature types. The predicted quality is combined with detector confidence to produce the final ranking. Experiments on GraspNet-1Billion with five frozen detectors show consistent improvements across all nine detector–camera configurations, with gains of up to <strong>+13.56 Average AP</strong>. Real-robot experiments on a UR3 arm further demonstrate robust grasping and tabletop clearing in cluttered scenes.</p>
     </div>
 
     <div class="compare-card">
       <div class="compare-head">
         <div>
-          <h3>Same grasp candidates, better order</h3>
-          <p>Blue indicates a lower score; red indicates a higher score. Detector parameters and candidate poses remain completely unchanged.</p>
+          <h3>Same grasp poses, better order</h3>
+          <p>The same 50 poses are colored by score, from <b style="color:#254fc1">low</b> to <b style="color:#c12c31">high</b>. Drag either view to rotate both.</p>
         </div>
-        <button class="pill-btn" id="motion-toggle" type="button" aria-pressed="false">Pause sync</button>
       </div>
       <div class="compare-grid">
         <figure class="compare-pane">
           <div class="compare-bar"><span>Detector confidence</span><em>Original ranking</em></div>
           <div class="compare-media">
-            <video id="detector-video" class="sync-video" autoplay="" muted="" loop="" playsinline="" preload="metadata" width="640" height="360" poster="assets/demo_detector_poster.jpg" aria-label="GraspNet candidates colored by original detector confidence">
-              <source src="assets/demo_detector.mp4" type="video/mp4">
-            </video>
+            <canvas tabindex="0" aria-label="Detector confidence. Scene 0100, frame 0000. Use arrow keys to rotate and Home to reset."></canvas>
           </div>
         </figure>
         <figure class="compare-pane is-ours">
-          <div class="compare-bar"><span>GraRe</span><em>Re-ranked candidates</em></div>
+          <div class="compare-bar"><span>GraRe</span><em>Re-ranked poses</em></div>
           <div class="compare-media">
-            <video id="grare-video" class="sync-video" autoplay="" muted="" loop="" playsinline="" preload="metadata" width="640" height="360" poster="assets/demo_grare_poster.jpg" aria-label="The same GraspNet candidates colored by GraRe score">
-              <source src="assets/demo_grare.mp4" type="video/mp4">
-            </video>
+            <canvas tabindex="0" aria-label="GraRe scores. Scene 0100, frame 0000. Use arrow keys to rotate and Home to reset."></canvas>
           </div>
         </figure>
       </div>
-      <span id="motion-status" class="sr-only" aria-live="polite"></span>
+      <div class="overview-status" role="status">Loading 3D views…</div>
     </div>
   </section>
 
