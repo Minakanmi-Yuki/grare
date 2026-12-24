@@ -5,9 +5,9 @@
   ·
   <a href="https://arxiv.org/abs/2608.00946"><img src="assets/badges/paper-arxiv.svg" alt="Paper: arXiv:2608.00946"></a>
   ·
-  <a href="https://huggingface.co/jibaoyuan/grare-graspnet"><img src="assets/badges/model-huggingface.svg" alt="GraRe model on Hugging Face"></a>
+  <a href="https://huggingface.co/jibaoyuan/GraRe-Models"><img src="assets/badges/model-huggingface.svg" alt="GraRe model on Hugging Face"></a>
   ·
-  <a href="https://huggingface.co/datasets/jibaoyuan/grare-graspnet"><img src="assets/badges/dataset-huggingface.svg" alt="GraRe dataset on Hugging Face"></a>
+  <a href="https://huggingface.co/datasets/jibaoyuan/GraRe-Datasets"><img src="assets/badges/dataset-huggingface.svg" alt="GraRe dataset on Hugging Face"></a>
   ·
   <a href="LICENSE"><img src="assets/badges/license-mit.svg" alt="MIT License"></a>
   ·
@@ -41,7 +41,7 @@ practical way to enhance frozen 6-DoF grasp detectors.
 ## Overview
 
 <p align="center">
-  <img src="https://minakanmi-yuki.github.io/grare/assets/architecture.webp" alt="GraRe architecture: frozen detector, candidate-conditioned local geometry and object context through FiLM, Transformer quality prediction, and Score Fusion." width="100%" />
+  <img src="https://minakanmi-yuki.github.io/GraRe/assets/architecture.webp" alt="GraRe architecture: frozen detector, candidate-conditioned local geometry and object context through FiLM, Transformer quality prediction, and Score Fusion." width="100%" />
 </p>
 
 **Overview of GraRe.** (a) A frozen detector generates grasp candidates.
@@ -61,8 +61,8 @@ NumPy 2.4.6 · SciPy 1.18.0 · PyYAML 6.0.3 · OpenCV 4.13.0.92 · timm 1.0.27 �
 
 Clone GraRe, create conda environment, and install dependencies:
 ```bash
-git clone https://github.com/Minakanmi-Yuki/grare.git
-cd grare
+git clone https://github.com/Minakanmi-Yuki/GraRe.git
+cd GraRe
 conda create -n grare python=3.12 -y
 conda activate grare
 python -m pip install --upgrade pip

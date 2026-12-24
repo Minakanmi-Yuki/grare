@@ -4,7 +4,7 @@ type: software
 title: "GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors"
 abstract: "A plug-and-play grasp candidate re-ranking method for frozen 6-DoF grasp detectors."
 license: MIT
-repository-code: "https://github.com/Minakanmi-Yuki/grare"
+repository-code: "https://github.com/Minakanmi-Yuki/GraRe"
 url: "https://arxiv.org/abs/2608.00946"
 authors:
   - family-names: Yuan

@@ -23,8 +23,8 @@ from huggingface_hub.errors import EntryNotFoundError
 from grare.config import load_config
 
 
-DEFAULT_DATASET_REPO = "jibaoyuan/grare-graspnet"
-DEFAULT_MODEL_REPO = "jibaoyuan/grare-graspnet"
+DEFAULT_DATASET_REPO = "jibaoyuan/GraRe-Datasets"
+DEFAULT_MODEL_REPO = "jibaoyuan/GraRe-Models"
 INDEX_FILENAME = "metadata/index.json"
 FEATURE_STAGES = ("local_cloud", "object_cloud", "object_pooled")
 SPLITS = ("train", "test")
