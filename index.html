@@ -7,11 +7,11 @@
   <meta name="description" content="GraRe improves the ordering of unchanged grasp candidates from frozen 6-DoF grasp detectors using candidate attributes, shell-stratified local geometry, and object context.">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6D62'/%3E%3Cpath d='M9 9v14h5M23 9v14h-5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='3.2' fill='%23E59A4B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=poses1">
+  <link rel="stylesheet" href="styles.css?v=seq1">
   <script defer src="experiment-data.js"></script>
-  <script defer src="cases.js?v=poses1"></script>
+  <script defer src="cases.js?v=seq1"></script>
   <script defer src="charts.js"></script>
-  <script defer src="app.js?v=poses1"></script>
+  <script defer src="app.js?v=seq1"></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -102,23 +102,24 @@
       <div class="compare-head">
         <div>
           <h3>Same grasp poses, better order</h3>
-          <p>The same 50 poses are colored by score, from <b style="color:#254fc1">low</b> to <b style="color:#c12c31">high</b>. Drag either view to rotate both.</p>
+          <p>Up to 50 shared poses per frame are colored by score, from <b style="color:#254fc1">low</b> to <b style="color:#c12c31">high</b>. Drag either view to rotate both.</p>
         </div>
       </div>
       <div class="compare-grid">
         <figure class="compare-pane">
           <div class="compare-bar"><span>Detector confidence</span><em>Original ranking</em></div>
           <div class="compare-media">
-            <canvas tabindex="0" aria-label="Detector confidence. Scene 0100, frame 0000. Use arrow keys to rotate and Home to reset."></canvas>
+            <canvas tabindex="0" aria-label="Detector confidence. Scene 0100, frames 0000–0255. Use arrow keys to rotate and Home to reset."></canvas>
           </div>
         </figure>
         <figure class="compare-pane is-ours">
           <div class="compare-bar"><span>GraRe</span><em>Re-ranked poses</em></div>
           <div class="compare-media">
-            <canvas tabindex="0" aria-label="GraRe scores. Scene 0100, frame 0000. Use arrow keys to rotate and Home to reset."></canvas>
+            <canvas tabindex="0" aria-label="GraRe scores. Scene 0100, frames 0000–0255. Use arrow keys to rotate and Home to reset."></canvas>
           </div>
         </figure>
       </div>
+      <div class="frame-count" style="text-align:center;font:12px var(--mono);margin-top:12px;color:var(--muted)" hidden></div>
       <div class="overview-status" role="status">Loading 3D views…</div>
     </div>
   </section>
